@@ -163,6 +163,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 
 .pp-tools { display: flex; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--border); background: var(--surface); }
 .pp-tool { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 500; height: 20px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text2); cursor: pointer; white-space: nowrap; }
+.pp-tool-tick { color: #065F46; background: #ECFDF5; border-color: #A7F3D0; }
 .pp-tool:hover { background: var(--accent-bg); color: var(--idl-navy); border-color: #BFDBFE; }
 
 /* ASSOCIATES */
@@ -251,6 +252,12 @@ button.agency-pill:hover { filter: brightness(0.94); }
 .pairings summary { cursor: pointer; font-weight: 500; color: #065F46; }
 .pair-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid #D1FAE5; }
 .pair-name { font-weight: 500; }
+
+.login-tag { cursor: copy; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.login-tag:hover { background: var(--accent-bg); border-color: #93B4E8; color: var(--idl-navy); }
+.login-tag.copied { background: #D1FAE5; border-color: #6EE7B7; color: #065F46; }
+.picker-row .login-tag { cursor: inherit; }
+.picker-row .login-tag:hover { background: #F1F5F9; border-color: #E2E8F0; color: var(--text2); }
 
 /* RESTORE + WIPE BANNER */
 .restore-panel { background: #FFFBEB; border-bottom: 2px solid #D97706; padding: 1rem 1.5rem; display: none; }
@@ -988,7 +995,7 @@ function buildCard(pp, pi, shift) {
     if (hideAbsent && a.absent) return '';
     const person = personFor(a);
     const here = pathKey(pp.name);
-    const loginHTML = person ? `<span class="login-tag" title="Login">${esc(person.key)}</span>` : '';
+    const loginHTML = person ? `<span class="login-tag" title="Click to copy this login">${esc(person.key)}</span>` : '';
     // paths this person is trained in, other than the column they are already in
     const badgeHTML = (person ? person.p : []).filter(b => pathKey(b) !== here)
       .map(b => `<span class="badge-matrix" title="${esc(b)}">${esc(PATH_SHORT[String(b).toLowerCase()] || b)}</span>`).join('');
@@ -1029,6 +1036,9 @@ function buildCard(pp, pi, shift) {
     <div class="pp-tools">
       <button class="pp-tool" onclick="copyColumn('${shift}',${pi},'names')" title="Copy every name in this column, one per line">⧉ Names</button>
       <button class="pp-tool" onclick="copyColumn('${shift}',${pi},'logins')" title="Copy every login in this column, one per line">⧉ Logins</button>
+      ${confirmed.length ? (tickedCount === confirmed.length
+        ? `<button class="pp-tool pp-tool-untick" onclick="tickColumn('${shift}',${pi},false)" title="Untick everyone in this column">☐ Untick all</button>`
+        : `<button class="pp-tool pp-tool-tick" onclick="tickColumn('${shift}',${pi},true)" title="Tick everyone in this column (absent people are left alone)">✓ Tick all</button>`) : ''}
     </div>
     <div class="pp-body" id="body-${shift}-${pi}">
       ${chips || '<div class="empty-drop">Drop here</div>'}
@@ -1090,6 +1100,16 @@ window.toggleCheck = (s,pi,ai,checked) => {
   if (!ppName || !card) return;
   const who = card.name, login = card.login;
   mutate(s, paths => { const hit = findCard(paths, ppName, who, login); if (hit) hit.a.checked = !!checked; });
+};
+// tick or untick a whole column in one go (ticking leaves absent people alone)
+window.tickColumn = (s, pi, on) => {
+  const pp = data[s][pi]; if (!pp) return;
+  const ppName = pp.name;
+  const n = on ? pp.associates.filter(a => !a.absent && !a.checked).length : pp.associates.filter(a => a.checked).length;
+  if (!n) return;
+  if (!on && !confirm(`Untick all ${n} people in ${ppName}?`)) return;
+  mutate(s, paths => { const p = findPath(paths, ppName); if (!p) return; p.associates.forEach(a => { if (on) { if (!a.absent) a.checked = true; } else a.checked = false; }); })
+    .then(ok => { if (ok) toast(on ? `Ticked ${n} in ${ppName}` : `Unticked ${n} in ${ppName}`); });
 };
 window.addPP = s => {
   const inp = document.getElementById(`new-pp-${s}`);
@@ -1526,6 +1546,18 @@ function copyPeople(list, what, where) {
 window.copyColumn = (s, pi, what) => { const pp = data[s][pi]; if (pp) copyPeople(pp.associates.slice(), what, pp.name); };
 // every column on the shift you are looking at
 window.copyAll = what => copyPeople(data[activeShift].flatMap(p => p.associates), what, `${shiftLabel(activeShift)} Shift (${data[activeShift].length} columns)`);
+
+/* ── CLICK A LOGIN TO COPY IT (cards, agency lists, pairings — not the rows of the switch-user search) ── */
+document.addEventListener('click', e => {
+  const tag = e.target.closest?.('.login-tag');
+  if (!tag || tag.closest('.picker-row')) return;
+  e.stopPropagation(); e.preventDefault();
+  const login = tag.textContent.trim(); if (!login) return;
+  navigator.clipboard.writeText(login).then(() => {
+    tag.classList.add('copied'); setTimeout(() => tag.classList.remove('copied'), 900);
+    toast(`Copied ${login}`);
+  }).catch(() => toast('Could not copy — click the page and try again'));
+}, true);
 
 /* ── COPY ── */
 window.copyBoardText = () => {
