@@ -139,8 +139,17 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 
 /* BOARD */
 .board-wrap { padding: 0.75rem 1.5rem 1rem; overflow-x: auto; }
-.board { display: flex; gap: 10px; align-items: flex-start; width: 100%; box-sizing: border-box; --col-min: 200px; }
+.board { display: flex; gap: 0; align-items: flex-start; width: 100%; box-sizing: border-box; --col-min: 200px; }
 .board-col { display: flex; flex-direction: column; gap: 10px; flex: 1 0 var(--col-min); min-width: var(--col-min); max-width: 420px; }
+
+.col-gap { flex: 0 0 10px; align-self: stretch; min-height: 60px; border-radius: 6px; transition: flex-basis 0.12s, background 0.12s; }
+.col-gap.edge { flex-basis: 0; }
+.board.arranging .col-gap { flex-basis: 26px; background: repeating-linear-gradient(135deg, #E8EEF8, #E8EEF8 6px, #D5E0F5 6px, #D5E0F5 12px); outline: 2px dashed #93B4E8; outline-offset: -2px; margin: 0 3px; }
+.board.arranging .col-gap.over { background: var(--idl-navy); outline-color: var(--idl-navy); }
+.pp-header[draggable="true"] { cursor: grab; }
+.pp-card.col-dragging { opacity: 0.35; }
+.pp-card.stack-above { box-shadow: 0 -4px 0 0 var(--idl-navy); }
+.pp-card.stack-below { box-shadow: 0 4px 0 0 var(--idl-navy); }
 
 /* PP CARD */
 .pp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; transition: border-color 0.15s; display: flex; flex-direction: column; height: fit-content; }
@@ -297,7 +306,9 @@ button.agency-pill:hover { filter: brightness(0.94); }
     <span id="sync-status">● Connecting...</span>
     <span id="date-display"></span>
     <button class="btn" style="height:26px;font-size:11px;" onclick="window.print()">🖨 Print</button>
-    <button class="btn" style="height:26px;font-size:11px;" onclick="copyBoardText()">📋 Copy</button>
+    <button class="btn" style="height:26px;font-size:11px;" onclick="copyBoardText()" title="Copy the whole board as text, grouped by process path">📋 Copy board</button>
+    <button class="btn" style="height:26px;font-size:11px;" onclick="copyAll('names')" title="Copy every name on this shift, all columns, one per line">⧉ All names</button>
+    <button class="btn" style="height:26px;font-size:11px;" onclick="copyAll('logins')" title="Copy every login on this shift, all columns, one per line">⧉ All logins</button>
   </div>
 </div>
 
@@ -329,6 +340,7 @@ button.agency-pill:hover { filter: brightness(0.94); }
   <button class="btn btn-ghost" onclick="toggleRestore()" title="Bring back a saved copy of this shift's board">↩ Restore</button>
   <span id="shift-badge" class="shift-badge day">☀️ Day Shift</span>
   <div class="toolbar-right">
+    <button class="btn btn-ghost" id="auto-layout-btn" style="display:none;" onclick="resetLayout()" title="Drop the custom column order and go back to automatic">⟲ Auto layout</button>
     <div class="size-control">
       <span>Size:</span>
       <button class="size-btn" onclick="changeSize(-20)">−</button>
@@ -439,7 +451,7 @@ button.agency-pill:hover { filter: brightness(0.94); }
 </div>
 
 <div class="stats-bar" id="stats-bar"></div>
-<div class="drag-hint">Drag associates between process paths to reassign · tick the box to mark someone off — changes sync instantly for everyone</div>
+<div class="drag-hint">Drag associates between process paths to reassign · drag a column by its header to move it, or drop it on another column to stack · tick the box to mark someone off — changes sync instantly for everyone</div>
 
 <!-- DAY BOARD -->
 <div id="panel-day">
@@ -831,6 +843,67 @@ function paintAZ() {
 }
 window.toggleAZ = () => { sortAZ = !sortAZ; lsSet('idl_lb_sort_az', sortAZ); paintAZ(); renderAll(); toast(sortAZ ? 'Columns sorted A–Z' : 'Back to board order'); };
 
+/* ── COLUMN ARRANGEMENT (shared with everyone) ──
+   layouts[shift] = list of columns, each a list of process-path names stacked top to bottom.
+   Nothing saved = automatic: main paths get their own column, small ones stack in a last column. */
+let layouts = {};
+onValue(ref(db, 'board/layout'), snap => { layouts = snap.val() || {}; renderAll(); paintLayoutBtn(); }, () => {});
+function autoLayout(shift) {
+  const hideAbsent = document.getElementById('hide-absent')?.checked;
+  const isLarge = p => MAIN_PPS.some(m => p.name.toLowerCase().includes(m)) || p.associates.filter(a => !hideAbsent || !a.absent).length > SMALL_THRESHOLD;
+  const cols = data[shift].filter(isLarge).map(p => [p.name]);
+  const small = data[shift].filter(p => !isLarge(p)).map(p => p.name);
+  if (small.length) cols.push(small);
+  return cols;
+}
+function effectiveLayout(shift) {
+  const names = data[shift].map(p => p.name);
+  const saved = layouts[shift];
+  if (!saved) return autoLayout(shift);
+  const seen = new Set();
+  const cols = toList(saved).map(c => toList(c).filter(n => names.includes(n) && !seen.has(n) && seen.add(n))).filter(c => c.length);
+  names.forEach(n => { if (!seen.has(n)) cols.push([n]); });      // new process paths get their own column at the end
+  return cols;
+}
+function saveLayout(shift, cols) {
+  set(ref(db, `board/layout/${shift}`), cols.filter(c => c.length)).catch(() => toast('Could not save the column order'));
+}
+function paintLayoutBtn() { const b = document.getElementById('auto-layout-btn'); if (b) b.style.display = layouts[activeShift] ? '' : 'none'; }
+window.resetLayout = () => {
+  if (!confirm('Go back to the automatic column layout for this shift? (for everyone)')) return;
+  set(ref(db, `board/layout/${activeShift}`), null).then(() => toast('Columns back to automatic'));
+};
+let dragCol = null;     // { shift, name } while a column header is being dragged
+window.colDragStart = (e, shift, pi) => {
+  const name = data[shift][pi]?.name; if (!name) return;
+  dragCol = { shift, name }; dragSrc = null;
+  e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', name); } catch(_) {}
+  const card = e.currentTarget.closest('.pp-card');
+  setTimeout(() => { document.getElementById(`board-${shift}`).classList.add('arranging'); card?.classList.add('col-dragging'); }, 0);
+};
+window.colDragEnd = () => {
+  dragCol = null;
+  document.querySelectorAll('.board.arranging').forEach(el => el.classList.remove('arranging'));
+  document.querySelectorAll('.col-dragging,.stack-above,.stack-below,.col-gap.over').forEach(el => el.classList.remove('col-dragging','stack-above','stack-below','over'));
+};
+function gapOver(e, el) { if (!dragCol) return; e.preventDefault(); el.classList.add('over'); }
+function gapDrop(e, shift, g) {
+  if (!dragCol || dragCol.shift !== shift) return; e.preventDefault();
+  const name = dragCol.name;
+  const cols = effectiveLayout(shift).map(c => c.filter(n => n !== name));   // emptied columns stay as placeholders so positions hold
+  cols.splice(g, 0, [name]);
+  colDragEnd(); saveLayout(shift, cols);
+}
+function stackDrop(shift, targetName, below) {
+  const name = dragCol?.name; colDragEnd();
+  if (!name || name === targetName) return;
+  const cols = effectiveLayout(shift).map(c => c.filter(n => n !== name));
+  const col = cols.find(c => c.includes(targetName)); if (!col) return;
+  col.splice(col.indexOf(targetName) + (below ? 1 : 0), 0, name);
+  saveLayout(shift, cols);
+  toast(`${name} stacked ${below ? 'under' : 'above'} ${targetName}`);
+}
+
 /* ── SWITCH SHIFT ── */
 window.switchShift = function(shift) {
   activeShift = shift;
@@ -842,7 +915,7 @@ window.switchShift = function(shift) {
   badge.textContent = shift==='day' ? '☀️ Day Shift' : '🌙 Night Shift';
   badge.className = 'shift-badge '+shift;
   ['import-panel','matrix-panel','restore-panel','agency-panel'].forEach(id => document.getElementById(id).classList.remove('open'));
-  renderAll();
+  renderAll(); paintLayoutBtn();
 };
 
 /* ── RENDER ── */
@@ -891,26 +964,17 @@ function renderShift(shift) {
   board.querySelectorAll('.add-input').forEach(inp => { if (inp.value) typed[inp.id] = inp.value; if (inp === document.activeElement) focusId = inp.id; });
   board.innerHTML = '';
 
-  const isLarge = p => {
-    const name = p.name.toLowerCase();
-    const count = p.associates.filter(a => !hideAbsent || !a.absent).length;
-    return MAIN_PPS.some(m => name.includes(m)) || count > SMALL_THRESHOLD;
-  };
-  const large = paths.filter(p =>  isLarge(p));
-  const small = paths.filter(p => !isLarge(p));
-
-  large.forEach(pp => {
+  const cols = effectiveLayout(shift);
+  const gap = g => { const d = document.createElement('div'); d.className = 'col-gap' + (g === 0 || g === cols.length ? ' edge' : '');
+    d.ondragover = e => gapOver(e, d); d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => gapDrop(e, shift, g); return d; };
+  cols.forEach((names, ci) => {
+    board.appendChild(gap(ci));
     const col = document.createElement('div');
     col.className = 'board-col';
-    col.innerHTML = buildCard(pp, paths.indexOf(pp), shift);
+    col.innerHTML = names.map(n => { const pi = paths.findIndex(p => p.name === n); return pi < 0 ? '' : buildCard(paths[pi], pi, shift); }).join('');
     board.appendChild(col);
   });
-  if (small.length > 0) {
-    const col = document.createElement('div');
-    col.className = 'board-col col-small';
-    col.innerHTML = small.map(pp => buildCard(pp, paths.indexOf(pp), shift)).join('');
-    board.appendChild(col);
-  }
+  if (cols.length) board.appendChild(gap(cols.length));
   Object.keys(typed).forEach(id => { const el = document.getElementById(id); if (el) el.value = typed[id]; });
   if (focusId) document.getElementById(focusId)?.focus();
 }
@@ -955,7 +1019,8 @@ function buildCard(pp, pi, shift) {
        ondragover="dOver(event,'${shift}',${pi})"
        ondragleave="dLeave('${shift}',${pi})"
        ondrop="dDrop(event,'${shift}',${pi})">
-    <div class="pp-header" style="background:${c.av}33;">
+    <div class="pp-header" style="background:${c.av}33;" draggable="true" title="Drag to move this column, or drop it on another column to stack"
+         ondragstart="colDragStart(event,'${shift}',${pi})" ondragend="colDragEnd()">
       <div class="pp-color-bar" style="background:${c.bar};"></div>
       <span class="pp-name" title="${esc(pp.name)}">${esc(pp.name)}</span>
       <span class="pp-count" style="background:${c.av};color:${c.avt};" title="Ticked / confirmed">${tickedCount ? `✓${tickedCount}/` : ''}${confirmed.length}</span>
@@ -996,10 +1061,17 @@ window.dEnd = () => {
   document.querySelectorAll('.assoc-chip.dragging').forEach(el=>el.classList.remove('dragging'));
   document.querySelectorAll('.pp-card.drag-over').forEach(el=>el.classList.remove('drag-over'));
 };
-window.dOver  = (e,s,pi) => { e.preventDefault(); document.getElementById(`card-${s}-${pi}`)?.classList.add('drag-over'); };
-window.dLeave = (s,pi)   => { document.getElementById(`card-${s}-${pi}`)?.classList.remove('drag-over'); };
+const lowerHalf = (e, el) => { const r = el.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
+window.dOver  = (e,s,pi) => {
+  e.preventDefault(); const card = document.getElementById(`card-${s}-${pi}`); if (!card) return;
+  if (dragCol) { const below = lowerHalf(e, card); card.classList.toggle('stack-below', below); card.classList.toggle('stack-above', !below); return; }
+  card.classList.add('drag-over');
+};
+window.dLeave = (s,pi)   => { document.getElementById(`card-${s}-${pi}`)?.classList.remove('drag-over','stack-above','stack-below'); };
 window.dDrop  = (e,tS,tPi) => {
-  e.preventDefault(); if (!dragSrc) return;
+  e.preventDefault();
+  if (dragCol) { if (dragCol.shift === tS) stackDrop(tS, data[tS][tPi]?.name, lowerHalf(e, document.getElementById(`card-${tS}-${tPi}`))); else colDragEnd(); return; }
+  if (!dragSrc) return;
   const {shift:sS,pi:sPi,ai:sAi} = dragSrc; dragSrc = null; dEnd();
   if (sS!==tS || sPi===tPi) return;
   const fromName = data[sS][sPi]?.name, toName = data[tS][tPi]?.name, card = data[sS][sPi]?.associates[sAi];
@@ -1434,24 +1506,26 @@ window.copyAgency = i => {
 };
 
 /* ── COPY A COLUMN (every card in the column, one per line — absent people included) ── */
-window.copyColumn = (s, pi, what) => {
-  const pp = data[s][pi]; if (!pp) return;
-  let list = pp.associates.slice();
-  if (sortAZ) list.sort((x, y) => x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
-  if (!list.length) { toast(`Nobody in ${pp.name} to copy`); return; }
+function copyPeople(list, what, where) {
+  if (!list.length) { toast(`Nobody in ${where} to copy`); return; }
+  if (sortAZ) list = list.slice().sort((x, y) => x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
   let lines, msg, hold = 2800;
   if (what === 'logins') {
     const missing = list.filter(a => !personFor(a)).map(a => a.name);
     lines = list.map(a => personFor(a)?.key).filter(Boolean);
-    if (!lines.length) { toast(`No logins found for ${pp.name} — import the matrix or match the names`); return; }
-    msg = `Copied ${lines.length} of ${list.length} logins from ${pp.name}`;
+    if (!lines.length) { toast(`No logins found for ${where} — import the matrix or match the names`); return; }
+    msg = `Copied ${lines.length} of ${list.length} logins from ${where}`;
     if (missing.length) { msg += ` — no login for: ${missing.slice(0, 6).join(', ')}${missing.length > 6 ? ` +${missing.length - 6} more` : ''} (click their ? to match)`; hold = 9000; }
   } else {
     lines = list.map(a => a.name);
-    msg = `Copied all ${lines.length} name${lines.length === 1 ? '' : 's'} from ${pp.name}`;
+    msg = `Copied all ${lines.length} name${lines.length === 1 ? '' : 's'} from ${where}`;
   }
   navigator.clipboard.writeText(lines.join('\n')).then(() => toast(msg, hold)).catch(() => toast('Could not copy — click the page and try again'));
-};
+}
+// one column
+window.copyColumn = (s, pi, what) => { const pp = data[s][pi]; if (pp) copyPeople(pp.associates.slice(), what, pp.name); };
+// every column on the shift you are looking at
+window.copyAll = what => copyPeople(data[activeShift].flatMap(p => p.associates), what, `${shiftLabel(activeShift)} Shift (${data[activeShift].length} columns)`);
 
 /* ── COPY ── */
 window.copyBoardText = () => {
