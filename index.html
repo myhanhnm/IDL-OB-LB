@@ -254,7 +254,7 @@ button.agency-pill:hover { filter: brightness(0.94); }
 .wipe-banner.open { display: flex; }
 
 /* TOAST */
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; font-size: 12px; padding: 8px 18px; border-radius: 7px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 999; white-space: nowrap; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; font-size: 12px; padding: 8px 18px; border-radius: 7px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 999; max-width: 90vw; text-align: center; }
 .toast.show { opacity: 1; }
 
 #file-input, #matrix-file-input { display: none; }
@@ -1433,23 +1433,24 @@ window.copyAgency = i => {
   navigator.clipboard.writeText(lines.join('\n')).then(() => toast(`${k} list copied`));
 };
 
-/* ── COPY A COLUMN (names or logins, one per line; absent people left out) ── */
+/* ── COPY A COLUMN (every card in the column, one per line — absent people included) ── */
 window.copyColumn = (s, pi, what) => {
   const pp = data[s][pi]; if (!pp) return;
-  let list = pp.associates.filter(a => !a.absent);
-  if (sortAZ) list = list.slice().sort((x, y) => x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
+  let list = pp.associates.slice();
+  if (sortAZ) list.sort((x, y) => x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
   if (!list.length) { toast(`Nobody in ${pp.name} to copy`); return; }
-  let lines, msg;
+  let lines, msg, hold = 2800;
   if (what === 'logins') {
+    const missing = list.filter(a => !personFor(a)).map(a => a.name);
     lines = list.map(a => personFor(a)?.key).filter(Boolean);
-    const missing = list.length - lines.length;
     if (!lines.length) { toast(`No logins found for ${pp.name} — import the matrix or match the names`); return; }
-    msg = `Copied ${lines.length} login${lines.length === 1 ? '' : 's'} from ${pp.name}` + (missing ? ` — ${missing} without a login skipped` : '');
+    msg = `Copied ${lines.length} of ${list.length} logins from ${pp.name}`;
+    if (missing.length) { msg += ` — no login for: ${missing.slice(0, 6).join(', ')}${missing.length > 6 ? ` +${missing.length - 6} more` : ''} (click their ? to match)`; hold = 9000; }
   } else {
     lines = list.map(a => a.name);
-    msg = `Copied ${lines.length} name${lines.length === 1 ? '' : 's'} from ${pp.name}`;
+    msg = `Copied all ${lines.length} name${lines.length === 1 ? '' : 's'} from ${pp.name}`;
   }
-  navigator.clipboard.writeText(lines.join('\n')).then(() => toast(msg)).catch(() => toast('Could not copy — click the page and try again'));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => toast(msg, hold)).catch(() => toast('Could not copy — click the page and try again'));
 };
 
 /* ── COPY ── */
@@ -1470,11 +1471,11 @@ window.copyBoardText = () => {
 };
 
 /* ── TOAST ── */
-window.toast = msg => {
+window.toast = (msg, hold = 2800) => {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
   clearTimeout(window._toastT);
-  window._toastT = setTimeout(()=>el.classList.remove('show'), 2800);
+  window._toastT = setTimeout(()=>el.classList.remove('show'), hold);
 };
 
 /* ── INIT ── */
