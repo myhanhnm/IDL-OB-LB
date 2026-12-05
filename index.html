@@ -139,9 +139,8 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 
 /* BOARD */
 .board-wrap { padding: 0.75rem 1.5rem 1rem; overflow-x: auto; }
-.board { display: flex; gap: 10px; align-items: flex-start; width: 100%; box-sizing: border-box; }
-.board-col { display: flex; flex-direction: column; gap: 10px; flex: 1 1 0; width: 0; min-width: 0; }
-.board-col.col-small { flex: 1 1 0; width: 0; min-width: 0; }
+.board { display: flex; gap: 10px; align-items: flex-start; width: 100%; box-sizing: border-box; --col-min: 200px; }
+.board-col { display: flex; flex-direction: column; gap: 10px; flex: 1 0 var(--col-min); min-width: var(--col-min); max-width: 420px; }
 
 /* PP CARD */
 .pp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; transition: border-color 0.15s; display: flex; flex-direction: column; height: fit-content; }
@@ -153,22 +152,38 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 .pp-remove { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 12px; padding: 1px 3px; border-radius: 3px; flex-shrink: 0; }
 .pp-remove:hover { color: #dc2626; background: #fef2f2; }
 
+.pp-tools { display: flex; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.pp-tool { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 500; height: 20px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text2); cursor: pointer; white-space: nowrap; }
+.pp-tool:hover { background: var(--accent-bg); color: var(--idl-navy); border-color: #BFDBFE; }
+
 /* ASSOCIATES */
 .pp-body { padding: 6px; flex: 1; min-height: 28px; }
-.assoc-chip { display: flex; align-items: center; gap: 7px; padding: 6px 8px; margin-bottom: 4px; border-radius: 7px; background: var(--bg); border: 1px solid transparent; cursor: grab; user-select: none; transition: box-shadow 0.1s, border-color 0.1s, opacity 0.1s; }
+.assoc-chip { display: flex; align-items: stretch; gap: 0; padding: 0; margin-bottom: 4px; border-radius: 7px; background: var(--bg); border: 1px solid transparent; overflow: hidden; cursor: grab; user-select: none; transition: box-shadow 0.1s, border-color 0.1s, opacity 0.1s; }
+.ag-block { flex: 0 0 26px; display: flex; align-items: center; justify-content: center; border: none; padding: 0; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; background: #CBD5E1; color: #475569; }
+.ag-block:hover { filter: brightness(0.92); }
+.ag-block.agb-randstad { background: #2563EB; color: #fff; } .ag-block.agb-manpower { background: #EA580C; color: #fff; } .ag-block.agb-idl { background: #1B3F7A; color: #fff; } .ag-block.agb-other { background: #7C3AED; color: #fff; } .ag-block.agb-unmatched { background: #FBBF24; color: #78350F; }
 .assoc-chip:last-child { margin-bottom: 0; }
 .assoc-chip:hover { border-color: var(--border); box-shadow: var(--shadow); background: var(--surface); }
 .assoc-chip.dragging { opacity: 0.3; }
 .assoc-chip.absent { background: #FFF5F5; border-color: #FECACA; }
-.assoc-avatar { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 600; flex-shrink: 0; font-family: 'DM Mono', monospace; align-self: flex-start; margin-top: 2px; }
-.assoc-content { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
-.assoc-name-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.assoc-name { color: var(--text); font-size: 12px; font-weight: 500; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-.assoc-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.assoc-tag-row { display: flex; gap: 3px; flex-wrap: wrap; }
+.assoc-check { width: 16px; height: 16px; flex-shrink: 0; align-self: center; margin: 0 8px 0 4px; cursor: pointer; accent-color: #059669; }
+.assoc-chip.ticked { background: #F0FDF4; border-color: #BBF7D0; }
+.agency-pill { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 3px; flex-shrink: 0; text-align: center; letter-spacing: 0.1px; border: 1px solid transparent; white-space: nowrap; }
+.ag-randstad { background: #DBEAFE; color: #1e40af; border-color: #BFDBFE; }
+.ag-manpower { background: #FFEDD5; color: #9A3412; border-color: #FED7AA; }
+.ag-idl      { background: #1B3F7A; color: #fff; }
+.ag-other    { background: #EDE9FE; color: #4c1d95; border-color: #DDD6FE; }
+.ag-none     { background: #F1F5F9; color: #64748B; border-color: #E2E8F0; }
+.assoc-content { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; padding: 6px 4px 6px 8px; }
+.assoc-name-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.assoc-name { color: var(--text); font-size: 12px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; flex: 1; min-width: 0; }
+.assoc-right { position: absolute; top: 3px; right: 30px; display: none; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1px 2px; box-shadow: var(--shadow); }
+.assoc-chip { position: relative; }
+.assoc-chip:hover .assoc-right { display: flex; }
+.assoc-tag-row { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
 .badge-absent { font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 3px; background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
-.badge-matrix { font-size: 9px; font-weight: 500; padding: 1px 6px; border-radius: 3px; background: #DBEAFE; color: #1e40af; border: 1px solid #BFDBFE; }
-.assoc-remove { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 11px; padding: 1px 3px; border-radius: 3px; opacity: 0; flex-shrink: 0; }
+.badge-matrix { font-size: 9px; font-weight: 500; padding: 1px 5px; border-radius: 3px; background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; white-space: nowrap; }
+.assoc-remove { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 11px; padding: 1px 3px; border-radius: 3px; opacity: 1; flex-shrink: 0; }
 .assoc-chip:hover .assoc-remove { opacity: 1; }
 .assoc-remove:hover { color: #dc2626; background: #fef2f2; }
 .empty-drop { text-align: center; padding: 8px; font-size: 10px; color: var(--text3); border: 1px dashed var(--border); border-radius: 5px; pointer-events: none; }
@@ -185,6 +200,59 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 .add-path-input { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 6px 10px; height: 32px; border: 1px solid var(--border2); border-radius: var(--radius); background: var(--surface); color: var(--text); }
 .add-path-input:focus { outline: none; border-color: var(--accent); }
 
+/* LOGIN, PICKER, AGENCY TABLE */
+button.agency-pill { font-family: 'DM Sans', sans-serif; cursor: pointer; line-height: 1.3; }
+button.agency-pill:hover { filter: brightness(0.94); }
+.ag-unmatched { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+.login-tag { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text2); background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 3px; padding: 1px 5px; white-space: nowrap; }
+.picker-overlay { position: fixed; inset: 0; background: rgba(13,27,46,0.45); display: none; align-items: flex-start; justify-content: center; padding-top: 9vh; z-index: 500; }
+.picker-overlay.open { display: flex; }
+.picker-box { background: #fff; border-radius: var(--radius-lg); width: min(640px, 94vw); padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 8px; }
+.picker-head { font-size: 14px; font-weight: 600; color: var(--idl-navy); }
+.picker-current { font-size: 11px; color: var(--text2); }
+.picker-list { max-height: 46vh; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.picker-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: none; border-bottom: 1px solid var(--border); background: #fff; cursor: pointer; text-align: left; font-family: 'DM Sans', sans-serif; font-size: 12px; }
+.picker-row:hover { background: var(--accent-bg); }
+.picker-row.current { background: #F0FDF4; }
+.picker-name { font-weight: 500; white-space: nowrap; }
+.picker-paths { display: flex; gap: 3px; flex-wrap: wrap; margin-left: auto; justify-content: flex-end; }
+.picker-empty { padding: 12px; font-size: 12px; color: var(--text3); }
+.picker-foot { display: flex; align-items: center; gap: 8px; }
+.agency-panel { background: var(--surface); border-bottom: 2px solid var(--idl-navy); padding: 1rem 1.5rem; display: none; }
+.agency-panel.open { display: block; }
+.ag-table { border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+.ag-table th, .ag-table td { border: 1px solid var(--border); padding: 5px 10px; text-align: center; }
+.ag-table th { background: var(--accent-bg); color: var(--idl-navy); font-weight: 600; font-size: 11px; }
+.ag-table .ag-l { text-align: left; }
+.ag-strong { font-weight: 700; } .ag-ok { color: #059669; font-weight: 600; } .ag-warn { color: #B45309; font-weight: 600; } .ag-zero { color: var(--text3); }
+.ag-foot td { font-weight: 700; background: var(--bg); }
+.ag-details { font-size: 12px; margin-top: 4px; }
+.ag-details summary { cursor: pointer; padding: 3px 0; }
+.ag-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 3px 0 3px 14px; }
+.ag-group-name { font-weight: 600; min-width: 90px; }
+.ag-person { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; }
+.ag-person.ticked { background: #F0FDF4; border-color: #BBF7D0; }
+
+.badge-dup { font-family: 'DM Sans', sans-serif; font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 3px; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; cursor: pointer; white-space: nowrap; }
+.picker-row.exact { background: #FFFBEB; }
+.picker-row.exact.current { background: #F0FDF4; }
+.picker-note { font-size: 10px; color: #92400E; background: #FEF3C7; border-radius: 3px; padding: 1px 5px; white-space: nowrap; }
+.picker-note.cur { color: #065F46; background: #D1FAE5; }
+.pairings { font-size: 12px; margin-top: 10px; max-width: 640px; }
+.pairings summary { cursor: pointer; font-weight: 500; color: #065F46; }
+.pair-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid #D1FAE5; }
+.pair-name { font-weight: 500; }
+
+/* RESTORE + WIPE BANNER */
+.restore-panel { background: #FFFBEB; border-bottom: 2px solid #D97706; padding: 1rem 1.5rem; display: none; }
+.restore-panel.open { display: block; }
+.restore-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid #FDE68A; font-size: 12px; }
+.restore-when { font-weight: 600; min-width: 150px; }
+.restore-meta { color: var(--text2); flex: 1; }
+.restore-empty { font-size: 12px; color: var(--text2); }
+.wipe-banner { display: none; align-items: center; gap: 10px; padding: 8px 1.5rem; background: #FEF3C7; border-bottom: 1px solid #F59E0B; font-size: 12px; font-weight: 500; color: #78350F; }
+.wipe-banner.open { display: flex; }
+
 /* TOAST */
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; font-size: 12px; padding: 8px 18px; border-radius: 7px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 999; white-space: nowrap; }
 .toast.show { opacity: 1; }
@@ -195,7 +263,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 .pp-card { animation: fadeIn 0.18s ease both; }
 
 @media print {
-  .pin-overlay, .topbar, .shift-tabs, .toolbar, .import-panel, .matrix-panel, .stats-bar, .add-path-row, .pp-footer, .pp-remove, .assoc-remove, .drag-hint { display: none !important; }
+  .pin-overlay, .topbar, .shift-tabs, .toolbar, .import-panel, .matrix-panel, .restore-panel, .agency-panel, .picker-overlay, .wipe-banner, .stats-bar, .add-path-row, .pp-footer, .pp-tools, .pp-remove, .assoc-remove, .drag-hint { display: none !important; }
   body { background: white; }
   .board-wrap { padding: 0; }
   .pp-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; animation: none; }
@@ -256,6 +324,9 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
   </button>
   <button class="btn" onclick="toggleImport('paste')">Paste from Excel</button>
   <button class="btn btn-ghost" onclick="clearShift()">Clear shift</button>
+  <button class="btn" onclick="toggleAgency()" title="Headcount per agency and process path">🏢 Agencies</button>
+  <button class="btn" id="az-btn" onclick="toggleAZ()" title="Keep every column in alphabetical order">A–Z Sort</button>
+  <button class="btn btn-ghost" onclick="toggleRestore()" title="Bring back a saved copy of this shift's board">↩ Restore</button>
   <span id="shift-badge" class="shift-badge day">☀️ Day Shift</span>
   <div class="toolbar-right">
     <div class="size-control">
@@ -305,20 +376,21 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 <!-- MATRIX PANEL -->
 <div class="matrix-panel" id="matrix-panel">
   <div class="import-inner">
-    <div class="import-label" style="color:#065F46;">📋 Import Learning Matrix <span style="font-size:11px;font-weight:400;color:#059669;">(weekly update — shows certified process paths per associate)</span></div>
+    <div class="import-label" style="color:#065F46;">📋 Import Learning Matrix <span style="font-size:11px;font-weight:400;color:#059669;">(agency + certified process paths per associate)</span></div>
     <div class="import-hint" style="background:#F0FDF4;border-color:#A7F3D0;">
-      ✅ Upload your <code>XME6_Training_Matrix</code> CSV file.<br>
-      The app reads the <code>Full Name</code> and <code>To Lodge</code> columns automatically.<br>
-      Each associate will show green badges like <span style="background:#D1FAE5;color:#065F46;padding:1px 5px;border-radius:4px;font-size:10px;">Sort</span> <span style="background:#D1FAE5;color:#065F46;padding:1px 5px;border-radius:4px;font-size:10px;">Pick</span> next to their name.
+      ✅ Upload either the matrix export (<code>XME6-matrix-….json</code>) or the Excel training matrix (<code>Training_matrix.xlsx</code> — a <code>Login</code> / <code>Employee Name</code> / <code>Agency</code> header row, then one column per process path with the training date).<br>
+      Each name gets its agency (<span class="agency-pill ag-randstad" style="min-width:0;">Randstad</span> <span class="agency-pill ag-manpower" style="min-width:0;">Manpower</span> <span class="agency-pill ag-idl" style="min-width:0;">IDL</span>) and green path badges like <span class="badge-matrix">Pick</span> <span class="badge-matrix">Pack</span>.<br>
+      Importing <strong>adds to and updates</strong> what is already loaded — nobody is removed, so the team can keep importing newer exports.
     </div>
     <div class="drop-zone" id="matrix-drop-zone" onclick="document.getElementById('matrix-file-input').click()"
       ondragover="mdzOver(event)" ondragleave="mdzLeave()" ondrop="mdzDrop(event)" style="max-width:340px;">
       <div class="drop-zone-icon">📋</div>
-      <div class="drop-zone-text">Click or drag Learning Matrix CSV</div>
-      <div class="drop-zone-sub">CSV file from your HR system</div>
+      <div class="drop-zone-text">Click or drag the matrix file</div>
+      <div class="drop-zone-sub">.json export, or .xlsx / .csv training matrix</div>
     </div>
-    <input type="file" id="matrix-file-input" accept=".xlsx,.xls,.csv" onchange="handleMatrixFile(event)"/>
+    <input type="file" id="matrix-file-input" accept=".json,application/json,.xlsx,.xls,.csv" onchange="handleMatrixFile(event)"/>
     <div class="matrix-status" id="matrix-status"></div>
+    <details class="pairings" id="pairings"><summary>Saved name pairings (0)</summary></details>
     <div style="margin-top:10px;display:flex;gap:8px;">
       <button class="btn btn-ghost" onclick="clearMatrix()" style="color:#DC2626;">Clear matrix data</button>
       <button class="btn btn-ghost" onclick="toggleMatrix()">Close</button>
@@ -326,8 +398,48 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
   </div>
 </div>
 
+<!-- RESTORE PANEL -->
+<div class="restore-panel" id="restore-panel">
+  <div class="import-inner">
+    <div class="import-label" style="color:#92400E;">↩ Restore a saved copy — <span id="restore-shift-label"></span></div>
+    <div id="restore-list"></div>
+    <div style="margin-top:10px;"><button class="btn btn-ghost" onclick="toggleRestore()">Close</button></div>
+  </div>
+</div>
+
+<!-- AGENCY PANEL -->
+<div class="agency-panel" id="agency-panel">
+  <div class="import-label">🏢 Agency confirmation — <span id="agency-shift-label"></span> <span style="font-size:11px;font-weight:400;color:var(--text2);">(absent people are counted separately, not in the totals)</span></div>
+  <div id="agency-body"></div>
+  <div style="margin-top:10px;"><button class="btn btn-ghost" onclick="toggleAgency()">Close</button></div>
+</div>
+
+<!-- NAME PICKER -->
+<div class="picker-overlay" id="picker-overlay" onclick="if(event.target===this)closePicker()">
+  <div class="picker-box">
+    <div class="picker-head">Who is <span id="picker-title"></span>?</div>
+    <div class="picker-current" id="picker-current"></div>
+    <input type="text" class="add-path-input" id="picker-search" style="width:100%;" placeholder="Search name or login…" oninput="renderPickerList()"/>
+    <div class="picker-list" id="picker-list"></div>
+    <div class="picker-foot">
+      <label class="absent-toggle" style="margin-left:0;"><input type="checkbox" id="picker-remember"> Remember for this name on future rosters</label>
+      <span style="flex:1;"></span>
+      <button class="btn btn-ghost" id="picker-unbind" onclick="pickUnbind()" style="color:#DC2626;" title="Link this card to nobody and forget any saved pairing for this name">Unbind</button>
+      <button class="btn btn-ghost" id="picker-auto" onclick="pickAuto()">Use automatic match</button>
+      <button class="btn" onclick="closePicker()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- WIPE BANNER -->
+<div class="wipe-banner" id="wipe-banner">
+  <span id="banner-text"></span>
+  <button class="btn btn-accent" id="banner-action" onclick="bannerDo()">Restore it</button>
+  <button class="btn btn-ghost" onclick="bannerDismiss()">Dismiss</button>
+</div>
+
 <div class="stats-bar" id="stats-bar"></div>
-<div class="drag-hint">Drag associates between process paths to reassign — changes sync instantly for everyone</div>
+<div class="drag-hint">Drag associates between process paths to reassign · tick the box to mark someone off — changes sync instantly for everyone</div>
 
 <!-- DAY BOARD -->
 <div id="panel-day">
@@ -351,7 +463,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, set, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB76dEVIYaNSL7XwwvBskdmYyq-A-QziI8",
@@ -382,8 +494,6 @@ window.checkPin = function() {
     setTimeout(() => inp.classList.remove('error'), 400);
   }
 };
-
-// Check if already authenticated this session
 if (sessionStorage.getItem('idl_auth') === '1') {
   document.getElementById('pin-overlay').style.display = 'none';
 }
@@ -402,124 +512,324 @@ const PALETTE = [
   {bar:'#134E4A',av:'#CCFBF1',avt:'#134e4a'},
 ];
 const gc  = i => PALETTE[i % PALETTE.length];
-const ini = n => (n||'').trim().split(/\s+/).map(w=>w[0]||'').join('').toUpperCase().slice(0,2);
-const cap = s => (s||'').trim().replace(/\b\w/g, c=>c.toUpperCase());
+const cap = s => (s||'').trim().toLowerCase().replace(/(^|[\s\-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SHIFTS = ['day','night'];
+const shiftLabel = s => s === 'day' ? 'Day' : 'Night';
 
 /* ── STATE ── */
-const data = { day: [], night: [] };
+const data   = { day: [], night: [] };
+const loaded = { day: false, night: false };   // nothing is written until the live board has arrived
 let activeShift = 'day';
 let dragSrc = null;
-let cardMinWidth = 220;
+let cardMinWidth = 200;
 let columnCount = 0;
-// matrixData: { "full name lowercase": ["Sort","Pick",...] }
-let matrixData = {};
+let people  = {};   // login -> { n: name, a: agency, p: [paths] }   (from the matrix JSON)
+let aliases = {};   // saved name variation -> login
+let peopleLoaded = false;
 
-/* ── FIREBASE ── */
-let isSaving = false;
-function saveToFirebase() {
-  isSaving = true; setStatus('saving');
-  set(ref(db, 'board'), { day: data.day, night: data.night, lastUpdated: new Date().toISOString(), matrix: matrixData })
-    .then(() => { isSaving = false; setStatus('saved'); setTimeout(()=>setStatus('live'), 2000); })
-    .catch(() => { isSaving = false; setStatus('error'); });
+/* ── DATA SHAPE ──
+   Firebase drops empty lists and can hand arrays back as objects,
+   so everything read from it is rebuilt into a safe shape first. */
+function toList(v) { return Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === 'object' ? Object.values(v).filter(x => x != null) : []); }
+function normalisePaths(val) {
+  return toList(val).filter(p => p && p.name).map(p => ({
+    name: String(p.name),
+    associates: toList(p.associates).filter(a => a && a.name).map(a => ({
+      name: String(a.name), absent: !!a.absent, checked: !!a.checked, ...(a.login ? { login: String(a.login) } : {})
+    }))
+  }));
+}
+const headcount = paths => paths.reduce((s,p) => s + p.associates.length, 0);
+const clone = o => JSON.parse(JSON.stringify(o));
+const findPath  = (paths, name) => paths.find(p => p.name === name);
+
+/* ── SAVING ──
+   Every change is applied to the LIVE board on the server (a transaction),
+   never by sending this browser's whole copy. A tab that has been asleep or
+   offline can therefore no longer overwrite everyone else's board. */
+function mutate(shift, fn, opts = {}) {
+  if (!loaded[shift]) { toast('Still connecting to the board — try again in a moment'); return Promise.resolve(false); }
+  setStatus('saving');
+  return runTransaction(ref(db, `board/${shift}`), cur => {
+    const paths = normalisePaths(cur);
+    const hadPaths = paths.length;
+    fn(paths);
+    // Wipe guard: only an explicit clear / restore may leave a shift with nothing on it
+    if (!opts.allowEmpty && hadPaths > 0 && paths.length === 0) return;
+    return paths;
+  }).then(res => {
+    setStatus(res.committed ? 'saved' : 'live');
+    if (res.committed) setTimeout(() => setStatus(connected ? 'live' : 'offline'), 1500);
+    return res.committed;
+  }).catch(err => { console.error(err); setStatus('error'); toast('Could not save — check your connection'); return false; });
 }
 
-onValue(ref(db, 'board'), snapshot => {
-  if (isSaving) return;
-  const val = snapshot.val();
-  if (val) {
-    data.day   = val.day   || [];
-    data.night = val.night || [];
-    if (val.matrix) { matrixData = val.matrix; clearMatchCache(); }
-  } else {
-    data.day = []; data.night = [];
+/* ── BACKUPS ──
+   A copy is kept before every clear / roster import, and whenever the board
+   is seen going from populated to empty. Kept on this device and in a shared
+   slot so anyone on the team can restore. */
+const LS_BACKUPS = 'idl_lb_backups_v1';
+const LS_LAST    = s => `idl_lb_last_${s}_v1`;
+const LS_PEOPLE  = 'idl_lb_people_v1';
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+const sharedBackups = { day: null, night: null };
+const expectEmpty   = { day: false, night: false };
+
+function localBackups(shift) { return (lsGet(LS_BACKUPS, {})[shift] || []); }
+function saveBackup(shift, paths, reason) {
+  if (!headcount(paths)) return null;
+  const entry = { at: new Date().toISOString(), reason, paths: clone(paths) };
+  const all = lsGet(LS_BACKUPS, {});
+  const list = all[shift] || [];
+  // don't stack identical copies
+  if (!list.length || JSON.stringify(list[0].paths) !== JSON.stringify(entry.paths)) {
+    list.unshift(entry); all[shift] = list.slice(0, 6); lsSet(LS_BACKUPS, all);
   }
-  // Always render BOTH shifts so switching tabs shows correct data immediately
-  renderShift('day');
-  renderShift('night');
-  // Only update visible stats for active shift
-  renderShift(activeShift);
-  updateTabCounts(); setStatus('live');
-  updateMatrixStatus();
+  set(ref(db, `board/backups/${shift}`), entry).catch(() => {});
+  return entry;
+}
+function allBackups(shift) {
+  const list = localBackups(shift).slice();
+  const sh = sharedBackups[shift];
+  if (sh && sh.paths && !list.some(b => b.at === sh.at)) list.push({ ...sh, shared: true });
+  return list.map(b => ({ ...b, paths: normalisePaths(b.paths) }))
+             .filter(b => headcount(b.paths))
+             .sort((a,b) => (b.at||'').localeCompare(a.at||''));
+}
+const fmtWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-AU', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); };
+
+function restoreBackup(shift, backup) {
+  const now = headcount(data[shift]);
+  if (now && !confirm(`Replace the current ${shiftLabel(shift)} Shift board (${now} people) with the copy from ${fmtWhen(backup.at)} (${headcount(backup.paths)} people)?`)) return;
+  if (now) saveBackup(shift, data[shift], 'Before restore');
+  mutate(shift, paths => { paths.length = 0; clone(backup.paths).forEach(p => paths.push(p)); }, { allowEmpty: true })
+    .then(ok => { if (ok) { hideBanner(); document.getElementById('restore-panel').classList.remove('open'); toast(`Restored ${shiftLabel(shift)} Shift — ${headcount(backup.paths)} people`); } });
+}
+
+window.toggleRestore = () => {
+  const panel = document.getElementById('restore-panel');
+  const open = !panel.classList.contains('open');
+  document.getElementById('import-panel').classList.remove('open');
+  document.getElementById('matrix-panel').classList.remove('open');
+  document.getElementById('agency-panel').classList.remove('open');
+  panel.classList.toggle('open', open);
+  if (open) renderRestoreList();
+};
+function renderRestoreList() {
+  const list = allBackups(activeShift);
+  const el = document.getElementById('restore-list');
+  document.getElementById('restore-shift-label').textContent = `${shiftLabel(activeShift)} Shift`;
+  el.innerHTML = list.length
+    ? list.map((b,i) => `<div class="restore-row">
+        <span class="restore-when">${esc(fmtWhen(b.at))}</span>
+        <span class="restore-meta">${headcount(b.paths)} people · ${b.paths.length} paths · ${esc(b.reason||'Saved copy')}${b.shared ? ' · shared' : ''}</span>
+        <button class="btn" onclick="restoreFromList(${i})">Restore</button>
+      </div>`).join('')
+    : '<div class="restore-empty">No saved copies for this shift yet. A copy is saved automatically before every clear or roster import, and whenever the board is emptied.</div>';
+  window._restoreList = list;
+}
+window.restoreFromList = i => { const b = (window._restoreList||[])[i]; if (b) restoreBackup(activeShift, b); };
+
+/* banner shown when something has gone missing */
+let bannerAction = null;
+function showBanner(text, actionLabel, action) {
+  bannerAction = action;
+  document.getElementById('banner-text').textContent = text;
+  document.getElementById('banner-action').textContent = actionLabel;
+  document.getElementById('wipe-banner').classList.add('open');
+}
+function hideBanner() { document.getElementById('wipe-banner').classList.remove('open'); bannerAction = null; }
+window.bannerDo = () => { if (bannerAction) bannerAction(); };
+window.bannerDismiss = hideBanner;
+
+/* ── FIREBASE LISTENERS ── */
+let connected = false;
+onValue(ref(db, '.info/connected'), snap => { connected = !!snap.val(); setStatus(connected ? 'live' : 'offline'); });
+
+SHIFTS.forEach(shift => {
+  onValue(ref(db, `board/${shift}`), snap => {
+    const paths = normalisePaths(snap.val());
+    const prev = data[shift];
+    const first = !loaded[shift];
+    const wasPopulated = headcount(prev) > 0;
+    data[shift] = paths; loaded[shift] = true;
+
+    if (headcount(paths) > 0) {
+      lsSet(LS_LAST(shift), { at: new Date().toISOString(), paths });
+      expectEmpty[shift] = false;
+    } else if (!expectEmpty[shift]) {
+      // the board is empty and this browser didn't clear it
+      let backup = null;
+      if (wasPopulated) backup = saveBackup(shift, prev, 'Board was emptied');
+      else if (first) {
+        const last = lsGet(LS_LAST(shift), null);
+        if (last && headcount(normalisePaths(last.paths)) && (Date.now() - new Date(last.at)) < 18*3600*1000) {
+          backup = { at: last.at, reason: 'Last seen on this device', paths: normalisePaths(last.paths) };
+        }
+      }
+      if (backup) {
+        const b = { ...backup, paths: normalisePaths(backup.paths) };
+        showBanner(`⚠ ${shiftLabel(shift)} Shift board is empty. A copy with ${headcount(b.paths)} people from ${fmtWhen(b.at)} is saved.`,
+                   'Restore it', () => restoreBackup(shift, b));
+      }
+    }
+    renderShift(shift); updateTabCounts();
+  }, err => { console.error(err); setStatus('error'); });
+
+  onValue(ref(db, `board/backups/${shift}`), snap => { sharedBackups[shift] = snap.val(); }, () => {});
 });
+
+let expectMatrixClear = false;
+onValue(ref(db, 'board/people'), snap => {
+  const val = snap.val() || {};
+  const had = Object.keys(people).length;
+  const now = Object.keys(val).length;
+  if (!now && !expectMatrixClear) {
+    const cached = had ? { people, aliases } : lsGet(LS_PEOPLE, null);
+    if (cached && cached.people && Object.keys(cached.people).length) {
+      showBanner(`⚠ The learning matrix is missing from the board. A copy with ${Object.keys(cached.people).length} people is saved on this device.`,
+                 'Restore it', () => { writeMatrix(cached.people, cached.aliases || {}).then(() => { hideBanner(); toast('Matrix restored'); }); });
+    }
+  }
+  expectMatrixClear = false;
+  people = val; peopleLoaded = true;
+  if (now) lsSet(LS_PEOPLE, { people, aliases });
+  rebuildPeopleIndex(); renderAll(); updateMatrixStatus(); renderPairings();
+}, () => {});
+onValue(ref(db, 'board/aliases'), snap => {
+  aliases = snap.val() || {};
+  if (Object.keys(people).length) lsSet(LS_PEOPLE, { people, aliases });
+  clearMatchCache(); renderAll(); renderPairings();
+}, () => {});
 
 function setStatus(state) {
   const el = document.getElementById('sync-status');
-  const s = {live:{text:'● Live',color:'#4ade80'},saving:{text:'↑ Saving',color:'#fbbf24'},saved:{text:'✓ Saved',color:'#60a5fa'},error:{text:'✕ Error',color:'#f87171'}}[state];
+  const s = {live:{text:'● Live',color:'#4ade80'},saving:{text:'↑ Saving',color:'#fbbf24'},saved:{text:'✓ Saved',color:'#60a5fa'},error:{text:'✕ Error',color:'#f87171'},offline:{text:'○ Offline',color:'#fbbf24'}}[state];
   el.textContent = s.text; el.style.color = s.color;
 }
 
 /* ── LAYOUT ── */
-window.changeSize = i => { cardMinWidth = Math.max(160,Math.min(320,cardMinWidth+i)); applyLayout(); };
-window.changeColumns = i => { columnCount = Math.max(0,Math.min(10,columnCount+i)); applyLayout(); };
-// Threshold — cards with this many or fewer associates = "small"
-const SMALL_THRESHOLD = 4;
-
-// These PP names are always treated as LARGE columns (main process paths)
-const MAIN_PPS = ['pick','pack','sort','ship','stow','replenishment','receiving'];
-
 function applyLayout() {
-  // Re-render both shifts to apply layout changes
-  renderShift('day');
-  renderShift('night');
-  // Then re-render active shift for stats
-  renderShift(activeShift);
+  const v = columnCount > 0 ? `calc((100% - ${(columnCount-1)*10}px) / ${columnCount})` : cardMinWidth + 'px';
+  SHIFTS.forEach(s => document.getElementById(`board-${s}`).style.setProperty('--col-min', v));
+  lsSet('idl_lb_layout', { cardMinWidth, columnCount });
 }
+window.changeSize = i => { columnCount = 0; cardMinWidth = Math.max(150, Math.min(360, cardMinWidth + i)); applyLayout(); toast(`Column width ${cardMinWidth}px`); };
+window.changeColumns = i => { columnCount = Math.max(0, Math.min(14, columnCount + i)); applyLayout(); toast(columnCount ? `${columnCount} columns per screen` : 'Columns: automatic'); };
+const SMALL_THRESHOLD = 4;
+const MAIN_PPS = ['pick','pack','sort','ship','stow','replenishment','receiving'];
+function renderAll() { SHIFTS.forEach(renderShift); updateTabCounts(); }
 
-/* ── MATRIX HELPERS ── */
-
-// Normalise a name: lowercase, remove punctuation/titles/brackets, get word array
+/* ── MATRIX MATCHING ── */
 function normaliseName(name) {
   if (!name) return { words: [], str: '' };
-  let s = name.toLowerCase();
-  s = s.replace(/\(.*?\)/g, '');                        // remove (brackets)
-  s = s.replace(/\b(mr|mrs|ms|dr|miss)\.?\b/g, '');    // remove titles
-  s = s.replace(/[^a-z\s]/g, ' ');                      // remove punctuation
+  let s = String(name).toLowerCase();
+  s = s.replace(/\(.*?\)/g, '');
+  s = s.replace(/\b(mr|mrs|ms|dr|miss)\.?\b/g, '');
+  s = s.replace(/[^a-z\s]/g, ' ');
   s = s.trim().replace(/\s+/g, ' ');
   const words = s.split(' ').filter(w => w.length > 1);
   return { words, str: words.join(' ') };
 }
+// Firebase keys can't contain . # $ / [ ]
+const safeKey  = k => String(k).replace(/[.#$\/\[\]]/g, '_').trim();
+const aliasKey = name => safeKey(String(name||'').toLowerCase().replace(/\s+/g, ' ').trim());
 
-function sharedWordCount(a, b) {
-  return a.filter(w => b.includes(w)).length;
-}
-
-function matchScore(rosterName, matrixName) {
-  const r = normaliseName(rosterName);
-  const m = normaliseName(matrixName);
-  if (!r.words.length || !m.words.length) return 0;
-  if (r.str === m.str) return 100;
-  const shared = sharedWordCount(r.words, m.words);
-  if (shared === 0) return 0;
-  if (shared === 1 && Math.max(r.words.length, m.words.length) > 1) return 0;
-  return Math.round((shared / Math.max(r.words.length, m.words.length)) * 80);
-}
-
+let peopleList = [];            // [{key, words, str}]
+let exactIndex = new Map();     // normalised name -> login
+let nameCount  = new Map();     // normalised name -> how many people in the matrix have it
+const sharedNameCount = name => nameCount.get(normaliseName(name).str) || 0;
 const _matchCache = {};
-
-function clearMatchCache() {
-  Object.keys(_matchCache).forEach(k => delete _matchCache[k]);
+function clearMatchCache() { Object.keys(_matchCache).forEach(k => delete _matchCache[k]); }
+function rebuildPeopleIndex() {
+  peopleList = []; exactIndex = new Map(); nameCount = new Map();
+  Object.keys(people).forEach(key => {
+    const p = people[key]; if (!p || !p.n) return;
+    const n = normaliseName(p.n);
+    peopleList.push({ key, words: n.words, str: n.str });
+    if (n.str && !exactIndex.has(n.str)) exactIndex.set(n.str, key);
+    if (n.str) nameCount.set(n.str, (nameCount.get(n.str) || 0) + 1);
+  });
+  clearMatchCache();
 }
-
-function getMatrixBadges(name) {
-  if (!name) return [];
+// Returns { key, n, a, p } for a board name, or null when nobody in the matrix matches
+function lookupPerson(name) {
+  if (!name) return null;
   if (_matchCache[name] !== undefined) return _matchCache[name];
-  const keys = Object.keys(matrixData);
-  if (!keys.length) { _matchCache[name] = []; return []; }
-  let bestScore = 0, bestKey = null;
-  for (const k of keys) {
-    const score = matchScore(name, k);
-    if (score > bestScore) { bestScore = score; bestKey = k; }
+  let key = null;
+  const al = aliases[aliasKey(name)];
+  if (al && people[al]) key = al;                                   // 1. saved name variation
+  const r = normaliseName(name);
+  if (!key && r.str && exactIndex.has(r.str)) key = exactIndex.get(r.str);   // 2. exact name
+  if (!key && r.words.length) {                                     // 3. closest name, only if unambiguous
+    let best = 0, bestKey = null, tie = false;
+    for (const m of peopleList) {
+      if (!m.words.length) continue;
+      const shared = r.words.filter(w => m.words.includes(w)).length;
+      const longest = Math.max(r.words.length, m.words.length);
+      if (shared === 0 || (shared === 1 && longest > 1)) continue;
+      const score = Math.round((shared / longest) * 80);
+      if (score > best) { best = score; bestKey = m.key; tie = false; }
+      else if (score === best) tie = true;
+    }
+    if (best >= 50 && !tie) key = bestKey;
   }
-  const result = (bestScore >= 50 && bestKey) ? matrixData[bestKey] : [];
+  const p = key ? people[key] : null;
+  const result = p ? { key, n: p.n, a: (p.a||'').trim(), p: toList(p.p) } : null;
   _matchCache[name] = result;
   return result;
 }
+const UNBOUND = '-';
+// A card can be pinned to one specific person (login) — that always wins over name matching
+function personFor(a) {
+  if (!a) return null;
+  if (a.login === UNBOUND) return null;                 // deliberately bound to nobody
+  if (a.login && people[a.login]) { const p = people[a.login]; return { key: a.login, n: p.n, a: (p.a||'').trim(), p: toList(p.p), picked: true }; }
+  return lookupPerson(a.name);
+}
+const pathsFor = a => personFor(a)?.p || [];
+const PATH_ALIASES = { 'batch sort':'sort', 'ship dock':'ship' };
+const PATH_SHORT = { 'receive/decant':'Rcv/Decant', 'manual slam':'Slam', 'plt receive':'PLT Rcv', 'waterspider':'WS', 'cart runner':'CR' };
+const pathKey = n => { const k = String(n||'').toLowerCase().trim(); return PATH_ALIASES[k] || k; };
+const agencyOf = a => { const p = personFor(a); return p ? (p.a || 'No agency') : 'Not in matrix'; };
+const agencyClass = a => /randstad/i.test(a) ? 'ag-randstad' : /manpower/i.test(a) ? 'ag-manpower' : /^idl/i.test(a) ? 'ag-idl' : (a && a !== 'No agency' && a !== 'Not in matrix') ? 'ag-other' : 'ag-none';
+// same person = same name and same pinned login (two people can share a name)
+const sameCard = (x, who, login) => x.name === who && (x.login || '') === (login || '');
+function findCard(paths, ppName, who, login) {
+  const p = findPath(paths, ppName); if (!p) return null;
+  let i = p.associates.findIndex(x => sameCard(x, who, login));
+  if (i < 0) i = p.associates.findIndex(x => x.name === who);
+  return i < 0 ? null : { path: p, i, a: p.associates[i] };
+}
+
+// Left-hand block on each card: the initial of the agency the person reports to (click to switch user)
+function agencyBlock(a, shift, pi, ai) {
+  const person = personFor(a);
+  const click = `onclick="event.stopPropagation();openPicker('${shift}',${pi},${ai})"`;
+  if (!person) return a.login === UNBOUND
+    ? `<button class="ag-block" ${click} title="Unbound by hand — click to choose who this is">–</button>`
+    : `<button class="ag-block agb-unmatched" ${click} title="Not found in the matrix — click to choose who this is">?</button>`;
+  const cls = agencyClass(person.a).replace('ag-', 'agb-');
+  const initial = person.a ? person.a.trim().charAt(0).toUpperCase() : '–';
+  return `<button class="ag-block ${cls}" ${click} title="${esc(person.a || 'No agency')} · ${esc(person.n)} · ${esc(person.key)}${person.picked ? ' · chosen by hand' : ''} — click to switch user">${esc(initial)}</button>`;
+}
 
 function updateMatrixStatus() {
-  const count = Object.keys(matrixData).length;
+  const count = Object.keys(people).length;
   const el = document.getElementById('matrix-status');
-  if (el) el.textContent = count > 0 ? `✅ ${count} associates loaded from learning matrix` : '';
+  if (el) el.textContent = count > 0 ? `✅ ${count} people in the matrix` : '';
 }
+
+/* ── A–Z SORT (display only, remembered on this device) ── */
+let sortAZ = lsGet('idl_lb_sort_az', false) === true;
+function paintAZ() {
+  const b = document.getElementById('az-btn'); if (!b) return;
+  b.textContent = sortAZ ? 'A–Z Sort: On' : 'A–Z Sort';
+  b.classList.toggle('btn-accent', sortAZ);
+}
+window.toggleAZ = () => { sortAZ = !sortAZ; lsSet('idl_lb_sort_az', sortAZ); paintAZ(); renderAll(); toast(sortAZ ? 'Columns sorted A–Z' : 'Back to board order'); };
 
 /* ── SWITCH SHIFT ── */
 window.switchShift = function(shift) {
@@ -531,123 +841,129 @@ window.switchShift = function(shift) {
   const badge = document.getElementById('shift-badge');
   badge.textContent = shift==='day' ? '☀️ Day Shift' : '🌙 Night Shift';
   badge.className = 'shift-badge '+shift;
-  document.getElementById('import-panel').classList.remove('open');
-  document.getElementById('matrix-panel').classList.remove('open');
-  renderShift(shift); updateTabCounts(); applyLayout();
+  ['import-panel','matrix-panel','restore-panel','agency-panel'].forEach(id => document.getElementById(id).classList.remove('open'));
+  renderAll();
 };
 
 /* ── RENDER ── */
-function renderShift(shift) {
-  const hideAbsent = document.getElementById('hide-absent')?.checked;
-  const paths = data[shift];
-  const totalConfirmed = paths.reduce((s,p)=>s+p.associates.filter(a=>!a.absent).length,0);
-  const totalAbsent    = paths.reduce((s,p)=>s+p.associates.filter(a=>a.absent).length,0);
-  const matrixCount    = Object.keys(matrixData).length;
+function renderStats() {
+  const paths = data[activeShift];
+  const confirmed = paths.flatMap(p => p.associates.filter(a => !a.absent));
+  const totalAbsent = headcount(paths) - confirmed.length;
+  const ticked = confirmed.filter(a => a.checked).length;
+  const matrixCount = Object.keys(people).length;
 
-  // All confirmed rostered associates across all paths today
-  const allConfirmed = paths.flatMap(p => p.associates.filter(a => !a.absent));
+  const capacityHTML = paths.map(p => {
+    const lookupName = pathKey(p.name);
+    const trained = confirmed.filter(a => pathsFor(a).some(b => pathKey(b) === lookupName)).length;
+    return `<span class="capacity-item"><span class="capacity-label">${esc(p.name)}</span><span class="capacity-count">${trained}</span></span>`;
+  }).join('');
 
-  // PP aliases: board name → matrix name (for matching capacity)
-  const PP_ALIASES = {
-    'batch sort':    'sort',
-    'ship dock':     'ship',
-    'pick indirect': 'pick indirect',
-    'pack indirect': 'pack indirect',
-  };
+  let agencyHTML = '';
+  if (matrixCount) {
+    const tally = {};
+    confirmed.forEach(a => { const k = agencyOf(a); tally[k] = (tally[k]||0) + 1; });
+    agencyHTML = Object.keys(tally).sort((a,b) => tally[b]-tally[a]).map(k => `<span class="stat">${esc(k)} <strong>${tally[k]}</strong></span>`).join('');
+  }
 
-  // For each PP on the board, count how many rostered associates are trained in it
-  const capacityItems = paths.map(p => {
-    const lookupName = PP_ALIASES[p.name.toLowerCase()] || p.name.toLowerCase();
-    const trained = allConfirmed.filter(a => {
-      const badges = getMatrixBadges(a.name);
-      return badges.some(b => b.toLowerCase() === lookupName);
-    }).length;
-    return { name: p.name, trained };
-  });
-
-  const capacityHTML = capacityItems
-    .map(item => `<span class="capacity-item"><span class="capacity-label">${item.name}</span><span class="capacity-count">${item.trained}</span></span>`)
-    .join('');
-
-  document.getElementById('stats-bar').innerHTML = paths.length
+  document.getElementById('stats-bar').innerHTML = !loaded[activeShift]
+    ? `<span class="stat" style="color:var(--text3);">Loading board…</span>`
+    : paths.length
     ? `<div class="stats-top">
          <span class="stat"><strong>${paths.length}</strong> process paths</span>
-         <span class="stat"><strong>${totalConfirmed}</strong> confirmed</span>
+         <span class="stat"><strong>${confirmed.length}</strong> confirmed</span>
+         <span class="stat"><strong>${ticked}</strong>/${confirmed.length} ticked</span>
          ${totalAbsent ? `<span class="absent-count">⚠ ${totalAbsent} absent</span>` : ''}
+         ${agencyHTML}
          ${matrixCount ? `<span class="matrix-loaded">📋 Matrix loaded</span>` : ''}
        </div>
        ${matrixCount ? `<div class="stats-capacity"><span class="capacity-title">Physical capacity:</span>${capacityHTML}</div>` : ''}`
     : `<span class="stat" style="color:var(--text3);">No data yet — import HR roster to get started.</span>`;
+}
 
-  // Build cards using column layout
+function renderShift(shift) {
+  if (shift === activeShift) { renderStats(); if (document.getElementById('agency-panel')?.classList.contains('open')) renderAgencyTable(); }
+  const hideAbsent = document.getElementById('hide-absent')?.checked;
+  const paths = data[shift];
   const board = document.getElementById(`board-${shift}`);
+  // keep anything half-typed in the "Add associate" boxes
+  const typed = {}; let focusId = null;
+  board.querySelectorAll('.add-input').forEach(inp => { if (inp.value) typed[inp.id] = inp.value; if (inp === document.activeElement) focusId = inp.id; });
   board.innerHTML = '';
 
-  // A PP is "large" (own column) if it's a main PP name OR has many people
   const isLarge = p => {
     const name = p.name.toLowerCase();
     const count = p.associates.filter(a => !hideAbsent || !a.absent).length;
     return MAIN_PPS.some(m => name.includes(m)) || count > SMALL_THRESHOLD;
   };
-
   const large = paths.filter(p =>  isLarge(p));
-  const small  = paths.filter(p => !isLarge(p));
+  const small = paths.filter(p => !isLarge(p));
 
-  // Large PP cards — each in its own equal-width column
-  large.forEach((pp) => {
+  large.forEach(pp => {
     const col = document.createElement('div');
     col.className = 'board-col';
     col.innerHTML = buildCard(pp, paths.indexOf(pp), shift);
     board.appendChild(col);
   });
-
-  // Small PP cards — all stacked in one equal-width column on the right
   if (small.length > 0) {
     const col = document.createElement('div');
     col.className = 'board-col col-small';
-    small.forEach(pp => {
-      col.innerHTML += buildCard(pp, paths.indexOf(pp), shift);
-    });
+    col.innerHTML = small.map(pp => buildCard(pp, paths.indexOf(pp), shift)).join('');
     board.appendChild(col);
   }
+  Object.keys(typed).forEach(id => { const el = document.getElementById(id); if (el) el.value = typed[id]; });
+  if (focusId) document.getElementById(focusId)?.focus();
 }
 
 function buildCard(pp, pi, shift) {
   const hideAbsent = document.getElementById('hide-absent')?.checked;
   const c = gc(pi);
-  const visible = hideAbsent ? pp.associates.filter(a=>!a.absent) : pp.associates;
-
-  const chips = visible.map((a) => {
-    const realAi = pp.associates.indexOf(a);
-    const badges = getMatrixBadges(a.name);
-    const badgeHTML = badges.map(b => `<span class="badge-matrix">${b}</span>`).join('');
+  let order = pp.associates.map((a, ai) => ({ a, ai }));
+  if (sortAZ) order.sort((x, y) => x.a.name.localeCompare(y.a.name, 'en', { sensitivity: 'base' }) || x.ai - y.ai);
+  const chips = order.map(({ a, ai }) => {
+    if (hideAbsent && a.absent) return '';
+    const person = personFor(a);
+    const here = pathKey(pp.name);
+    const loginHTML = person ? `<span class="login-tag" title="Login">${esc(person.key)}</span>` : '';
+    // paths this person is trained in, other than the column they are already in
+    const badgeHTML = (person ? person.p : []).filter(b => pathKey(b) !== here)
+      .map(b => `<span class="badge-matrix" title="${esc(b)}">${esc(PATH_SHORT[String(b).toLowerCase()] || b)}</span>`).join('');
     const absentHTML = a.absent ? '<span class="badge-absent">Absent</span>' : '';
-    return `<div class="assoc-chip${a.absent?' absent':''}" ${a.absent?'':'draggable="true"'}
-         ${a.absent?'':`ondragstart="dStart(event,'${shift}',${pi},${realAi})" ondragend="dEnd()"`}>
-      <div class="assoc-avatar" style="background:${c.av};color:${c.avt};">${ini(a.name)}</div>
+    const dupN = person && !person.picked ? sharedNameCount(person.n) : 0;
+    const dupHTML = dupN > 1 ? `<button class="badge-dup" onclick="event.stopPropagation();openPicker('${shift}',${pi},${ai})" title="${dupN} people in the matrix are called ${esc(person.n)} — click to pick the right one">${dupN} same name</button>` : '';
+    return `<div class="assoc-chip${a.absent?' absent':''}${a.checked?' ticked':''}" ${a.absent?'':'draggable="true"'}
+         ${a.absent?'':`ondragstart="dStart(event,'${shift}',${pi},${ai})" ondragend="dEnd()"`}>
+      ${agencyBlock(a, shift, pi, ai)}
       <div class="assoc-content">
         <div class="assoc-name-row">
-          <span class="assoc-name">${a.name}</span>
+          <span class="assoc-name">${esc(a.name)}</span>
           <div class="assoc-right">
-            ${absentHTML}
-            <button class="assoc-remove" onclick="event.stopPropagation();removeAssoc('${shift}',${pi},${realAi})">✕</button>
+            <button class="assoc-remove" title="Switch user" onclick="event.stopPropagation();openPicker('${shift}',${pi},${ai})">⇄</button>
+            <button class="assoc-remove" title="Remove from board" onclick="event.stopPropagation();removeAssoc('${shift}',${pi},${ai})">✕</button>
           </div>
         </div>
-        ${badgeHTML ? `<div class="assoc-tag-row">${badgeHTML}</div>` : ''}
+        ${absentHTML || loginHTML || dupHTML || badgeHTML ? `<div class="assoc-tag-row">${absentHTML}${loginHTML}${dupHTML}${badgeHTML}</div>` : ''}
       </div>
+      <input type="checkbox" class="assoc-check" title="Tick off" ${a.checked?'checked':''}
+             onclick="event.stopPropagation()" onchange="toggleCheck('${shift}',${pi},${ai},this.checked)"/>
     </div>`;
   }).join('');
 
-  const confirmedCount = pp.associates.filter(a=>!a.absent).length;
-  return `<div class="pp-card" id="card-${shift}-${pi}" style="animation-delay:${pi*0.03}s"
+  const confirmed = pp.associates.filter(a=>!a.absent);
+  const tickedCount = confirmed.filter(a=>a.checked).length;
+  return `<div class="pp-card" id="card-${shift}-${pi}"
        ondragover="dOver(event,'${shift}',${pi})"
        ondragleave="dLeave('${shift}',${pi})"
        ondrop="dDrop(event,'${shift}',${pi})">
     <div class="pp-header" style="background:${c.av}33;">
       <div class="pp-color-bar" style="background:${c.bar};"></div>
-      <span class="pp-name" title="${pp.name}">${pp.name}</span>
-      <span class="pp-count" style="background:${c.av};color:${c.avt};">${confirmedCount}</span>
+      <span class="pp-name" title="${esc(pp.name)}">${esc(pp.name)}</span>
+      <span class="pp-count" style="background:${c.av};color:${c.avt};" title="Ticked / confirmed">${tickedCount ? `✓${tickedCount}/` : ''}${confirmed.length}</span>
       <button class="pp-remove" onclick="removePP('${shift}',${pi})">✕</button>
+    </div>
+    <div class="pp-tools">
+      <button class="pp-tool" onclick="copyColumn('${shift}',${pi},'names')" title="Copy every name in this column, one per line">⧉ Names</button>
+      <button class="pp-tool" onclick="copyColumn('${shift}',${pi},'logins')" title="Copy every login in this column, one per line">⧉ Logins</button>
     </div>
     <div class="pp-body" id="body-${shift}-${pi}">
       ${chips || '<div class="empty-drop">Drop here</div>'}
@@ -663,19 +979,18 @@ function buildCard(pp, pi, shift) {
 }
 
 function updateTabCounts() {
-  ['day','night'].forEach(s => {
+  SHIFTS.forEach(s => {
     const total = data[s].reduce((sum,p)=>sum+p.associates.filter(a=>!a.absent).length,0);
     document.getElementById(`count-${s}`).textContent = total;
   });
 }
-window.render = function() { renderShift(activeShift); updateTabCounts(); };
+window.render = function() { renderAll(); };
 
 /* ── DRAG & DROP ── */
 window.dStart = (e,shift,pi,ai) => {
   dragSrc = {shift,pi,ai}; e.dataTransfer.effectAllowed = 'move';
-  setTimeout(() => {
-    document.querySelectorAll(`#body-${shift}-${pi} .assoc-chip`)[0]?.classList.add('dragging');
-  },0);
+  const chip = e.currentTarget;
+  setTimeout(() => chip?.classList.add('dragging'), 0);
 };
 window.dEnd = () => {
   document.querySelectorAll('.assoc-chip.dragging').forEach(el=>el.classList.remove('dragging'));
@@ -685,35 +1000,60 @@ window.dOver  = (e,s,pi) => { e.preventDefault(); document.getElementById(`card-
 window.dLeave = (s,pi)   => { document.getElementById(`card-${s}-${pi}`)?.classList.remove('drag-over'); };
 window.dDrop  = (e,tS,tPi) => {
   e.preventDefault(); if (!dragSrc) return;
-  const {shift:sS,pi:sPi,ai:sAi} = dragSrc;
-  if (sS===tS && sPi===tPi) { dragSrc=null; dEnd(); return; }
-  const assoc = data[sS][sPi].associates.splice(sAi,1)[0];
-  data[tS][tPi].associates.push(assoc);
-  dragSrc=null; renderShift(sS);
-  if (tS!==sS) renderShift(tS);
-  updateTabCounts(); saveToFirebase();
-  toast(`Moved ${assoc.name} → ${data[tS][tPi].name}`);
+  const {shift:sS,pi:sPi,ai:sAi} = dragSrc; dragSrc = null; dEnd();
+  if (sS!==tS || sPi===tPi) return;
+  const fromName = data[sS][sPi]?.name, toName = data[tS][tPi]?.name, card = data[sS][sPi]?.associates[sAi];
+  if (!fromName || !toName || !card) return;
+  const who = card.name, login = card.login;
+  mutate(sS, paths => {
+    const hit = findCard(paths, fromName, who, login), to = findPath(paths, toName);
+    if (!hit || !to) return;
+    to.associates.push(hit.path.associates.splice(hit.i,1)[0]);
+  }).then(ok => { if (ok) toast(`Moved ${who} → ${toName}`); });
 };
 
 /* ── MUTATIONS ── */
+window.toggleCheck = (s,pi,ai,checked) => {
+  const ppName = data[s][pi]?.name, card = data[s][pi]?.associates[ai];
+  if (!ppName || !card) return;
+  const who = card.name, login = card.login;
+  mutate(s, paths => { const hit = findCard(paths, ppName, who, login); if (hit) hit.a.checked = !!checked; });
+};
 window.addPP = s => {
   const inp = document.getElementById(`new-pp-${s}`);
   const name = inp.value.trim(); if (!name) return;
-  data[s].push({name,associates:[]}); inp.value=''; render(); saveToFirebase();
+  if (data[s].some(p => p.name.toLowerCase() === name.toLowerCase())) { toast(`"${name}" is already on the board`); return; }
+  inp.value='';
+  mutate(s, paths => { if (!paths.some(p => p.name.toLowerCase() === name.toLowerCase())) paths.push({name,associates:[]}); });
 };
 window.removePP = (s,pi) => {
-  const pp = data[s][pi];
-  if (pp.associates.length && !confirm(`Remove "${pp.name}"?`)) return;
-  data[s].splice(pi,1); render(); saveToFirebase();
+  const pp = data[s][pi]; if (!pp) return;
+  if (pp.associates.length && !confirm(`Remove "${pp.name}" and the ${pp.associates.length} people in it?`)) return;
+  if (pp.associates.length) saveBackup(s, data[s], `Before removing ${pp.name}`);
+  const ppName = pp.name;
+  if (data[s].length === 1) expectEmpty[s] = true;
+  mutate(s, paths => { const i = paths.findIndex(p => p.name === ppName); if (i >= 0) paths.splice(i,1); }, { allowEmpty: true });
 };
 window.addAssoc = (s,pi) => {
   const inp = document.getElementById(`inp-${s}-${pi}`);
   const name = inp.value.trim(); if (!name) return;
-  data[s][pi].associates.push({name,absent:false}); render(); saveToFirebase();
+  const ppName = data[s][pi]?.name; if (!ppName) return;
+  inp.value = '';
+  mutate(s, paths => { findPath(paths, ppName)?.associates.push({name,absent:false,checked:false}); });
 };
-window.removeAssoc = (s,pi,ai) => { data[s][pi].associates.splice(ai,1); render(); saveToFirebase(); };
+window.removeAssoc = (s,pi,ai) => {
+  const ppName = data[s][pi]?.name, card = data[s][pi]?.associates[ai];
+  if (!ppName || !card) return;
+  const who = card.name, login = card.login;
+  mutate(s, paths => { const hit = findCard(paths, ppName, who, login); if (hit) hit.path.associates.splice(hit.i,1); });
+};
 window.clearShift = () => {
-  if (confirm(`Clear ${activeShift==='day'?'Day':'Night'} Shift board?`)) { data[activeShift]=[]; render(); saveToFirebase(); }
+  const s = activeShift, n = headcount(data[s]);
+  if (!data[s].length) { toast('This shift is already empty'); return; }
+  if (!confirm(`Clear the ${shiftLabel(s)} Shift board for EVERYONE?\n\n${n} people across ${data[s].length} process paths will be removed. A copy is saved first — use "Restore" to bring it back.`)) return;
+  saveBackup(s, data[s], 'Before Clear shift');
+  expectEmpty[s] = true;
+  mutate(s, paths => { paths.length = 0; }, { allowEmpty: true }).then(ok => { if (ok) toast(`${shiftLabel(s)} Shift cleared — copy saved under Restore`); });
 };
 
 /* ── IMPORT HR ROSTER ── */
@@ -722,6 +1062,8 @@ window.toggleImport = mode => {
   const isOpen = panel.classList.contains('open');
   panel.classList.toggle('open', !isOpen);
   document.getElementById('matrix-panel').classList.remove('open');
+  document.getElementById('restore-panel').classList.remove('open');
+  document.getElementById('agency-panel').classList.remove('open');
   const lbl = document.getElementById('import-shift-label');
   lbl.textContent = activeShift==='day' ? '☀️ Day Shift' : '🌙 Night Shift';
   lbl.style.cssText = activeShift==='day'
@@ -736,6 +1078,7 @@ window.dzDrop  = e => { e.preventDefault(); window.dzLeave(); const f=e.dataTran
 window.handleFile = e => { const f=e.target.files[0]; if(f) readFile(f); e.target.value=''; };
 
 function readFile(file) {
+  if (/\.json$/i.test(file.name)) { toast('That looks like the matrix file — use "Import Learning Matrix" instead'); return; }
   const reader = new FileReader();
   reader.onload = ev => {
     try {
@@ -750,19 +1093,20 @@ function readFile(file) {
 
 window.parsePaste = () => {
   const raw = document.getElementById('paste-input').value.trim(); if (!raw) return;
-  loadRows(raw.split('\n').map(r=>r.split(/\t/).map(c=>c.trim())));
-  document.getElementById('paste-input').value='';
+  if (loadRows(raw.split('\n').map(r=>r.split(/\t/).map(c=>c.trim())))) document.getElementById('paste-input').value='';
 };
 
 function loadRows(rows) {
-  if (!rows.length) return;
+  if (!rows.length) return false;
+  const shift = activeShift;
   const header = rows[0].map(h=>(h||'').toString().toLowerCase().trim());
   const nameIdx    = header.indexOf('employee name');
   const sectionIdx = header.indexOf('section');
   const statusIdx  = header.indexOf('status');
   const isHR = nameIdx>=0 && sectionIdx>=0;
-  let count=0;
-  data[activeShift]=[];
+  const PP_MAP = { 'batch sort':'Sort', 'ship dock':'Ship', 'pick indirect':'Pick Indirect', 'pack indirect':'Pack Indirect' };
+  // Build the new board on the side first — the live board is only replaced once we know the file had people in it
+  const fresh = []; let count = 0;
   rows.slice(isHR?1:0).forEach(cols => {
     let ppName, empName, absent=false;
     if (isHR) {
@@ -775,34 +1119,38 @@ function loadRows(rows) {
     }
     if (!ppName || !empName) return;
     empName = cap(empName);
-    // Skip open/unconfirmed shifts
     const statusVal = isHR ? (cols[statusIdx]||'').toString().toLowerCase() : '';
     if (statusVal.includes('open') || statusVal.includes('unconfirmed') || empName.toLowerCase().includes('open shift')) return;
-    // Normalise HR section names to match learning matrix names
-    const PP_MAP = {
-      'batch sort':    'Sort',
-      'ship dock':     'Ship',
-      'pick indirect': 'Pick Indirect',
-      'pack indirect': 'Pack Indirect',
-    };
     const ppKey = ppName.toLowerCase().trim();
     if (PP_MAP[ppKey]) ppName = PP_MAP[ppKey];
-    let path = data[activeShift].find(p=>p.name.toLowerCase()===ppName.toLowerCase());
-    if (!path) { path={name:ppName,associates:[]}; data[activeShift].push(path); }
-    if (!path.associates.find(a=>a.name===empName)) { path.associates.push({name:empName,absent}); count++; }
+    let path = fresh.find(p=>p.name.toLowerCase()===ppName.toLowerCase());
+    if (!path) { path={name:ppName,associates:[]}; fresh.push(path); }
+    if (!path.associates.find(a=>a.name===empName)) { path.associates.push({name:empName,absent,checked:false}); count++; }
   });
-  document.getElementById('import-panel').classList.remove('open');
-  render(); saveToFirebase();
-  const ab = data[activeShift].reduce((s,p)=>s+p.associates.filter(a=>a.absent).length,0);
-  clearMatchCache();
-  toast(`Imported ${count} people${ab?` (${ab} absent)`:''} into ${activeShift==='day'?'Day':'Night'} Shift`);
+  if (!count) { toast('No people found in that file — the board was left as it is'); return false; }
+  // carry over people chosen by hand for a name, when that name was only ever pinned to one person
+  const pinned = {};
+  data[shift].forEach(p => p.associates.forEach(a => { if (a.login) pinned[a.name] = (a.name in pinned && pinned[a.name] !== a.login) ? null : a.login; }));
+  fresh.forEach(p => p.associates.forEach(a => { if (pinned[a.name]) a.login = pinned[a.name]; }));
+  const existing = headcount(data[shift]);
+  if (existing && !confirm(`Replace the ${shiftLabel(shift)} Shift board (${existing} people) with this roster (${count} people)?\n\nA copy of the current board is saved first.`)) return false;
+  if (existing) saveBackup(shift, data[shift], 'Before roster import');
+  mutate(shift, paths => { paths.length = 0; clone(fresh).forEach(p => paths.push(p)); }).then(ok => {
+    if (!ok) return;
+    document.getElementById('import-panel').classList.remove('open');
+    const ab = fresh.reduce((s,p)=>s+p.associates.filter(a=>a.absent).length,0);
+    toast(`Imported ${count} people${ab?` (${ab} absent)`:''} into ${shiftLabel(shift)} Shift`);
+  });
+  return true;
 }
 
-/* ── LEARNING MATRIX ── */
+/* ── LEARNING MATRIX (JSON export: { matrix2: { login: { n, a, p } }, aliases: { name: login } }) ── */
 window.toggleMatrix = () => {
   const panel = document.getElementById('matrix-panel');
   panel.classList.toggle('open');
   document.getElementById('import-panel').classList.remove('open');
+  document.getElementById('restore-panel').classList.remove('open');
+  document.getElementById('agency-panel').classList.remove('open');
 };
 window.mdzOver  = e => { e.preventDefault(); document.getElementById('matrix-drop-zone').classList.add('over'); };
 window.mdzLeave = () => { document.getElementById('matrix-drop-zone').classList.remove('over'); };
@@ -811,75 +1159,297 @@ window.handleMatrixFile = e => { const f=e.target.files[0]; if(f) readMatrixFile
 
 function readMatrixFile(file) {
   const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const wb   = XLSX.read(ev.target.result, {type:'binary'});
-      const ws   = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
-      loadMatrix(rows);
-    } catch(err) { toast('Could not read matrix file.'); }
-  };
-  reader.readAsBinaryString(file);
+  reader.onerror = () => toast('Could not read matrix file.');
+  if (/\.json$/i.test(file.name)) {
+    reader.onload = ev => {
+      try { importMatrix(parseMatrixJSON(String(ev.target.result || ''))); }
+      catch(e) { toast('That is not a matrix JSON export — nothing was changed'); }
+    };
+    reader.readAsText(file);
+  } else {
+    reader.onload = ev => {
+      try {
+        const wb = XLSX.read(ev.target.result, { type: 'binary' });
+        let parsed = null;
+        for (const name of wb.SheetNames) {
+          parsed = parseMatrixRows(XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' }));
+          if (parsed) break;
+        }
+        if (!parsed) { toast('No "Login / Employee Name" header row found — nothing was changed'); return; }
+        importMatrix(parsed);
+      } catch(e) { console.error(e); toast('Could not read matrix file.'); }
+    };
+    reader.readAsBinaryString(file);
+  }
 }
 
-function loadMatrix(rows) {
-  if (!rows.length) return;
-  const header = rows[0].map(h=>(h||'').toString().trim());
-
-  // Find Full Name column
-  const nameIdx = header.findIndex(h => h.toLowerCase().includes('full name'));
-
-  // Find all "To Lodge" columns (columns 2-6 based on CSV structure)
-  const lodgeIndices = [];
-  header.forEach((h,i) => {
-    if (h.toLowerCase().includes('to lodge') || (i>=2 && i<=6 && h)) lodgeIndices.push(i);
+/* Excel training matrix: a header row with Login / Employee Name / Agency, then one column per
+   process path where any value (normally the training date) means trained. Rows above the
+   header (section titles, counts) are ignored. */
+const MATRIX_INFO_COLS = new Set(['login','employee name','name','full name','agency','emp id','employee id','status','ds/ns','shift','home process','start date','last activity','total','notes','comments']);
+const MATRIX_PATH_NAMES = { 'receive':'Receive/Decant', 'slam':'Manual Slam' };
+function parseMatrixRows(rows) {
+  const norm = v => String(v ?? '').toLowerCase().replace(/\s+/g,' ').trim();
+  let hi = -1;
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    const cells = rows[i].map(norm);
+    if (cells.includes('login') && (cells.includes('employee name') || cells.includes('name') || cells.includes('full name'))) { hi = i; break; }
+  }
+  if (hi < 0) return null;
+  const header = rows[hi].map(norm);
+  const loginIdx = header.indexOf('login');
+  const nameIdx = ['employee name','full name','name'].map(k => header.indexOf(k)).find(i => i >= 0);
+  const agencyIdx = header.indexOf('agency');
+  const pathCols = [];
+  rows[hi].forEach((h, i) => { const k = norm(h); if (k && !MATRIX_INFO_COLS.has(k)) pathCols.push({ i, label: MATRIX_PATH_NAMES[k] || String(h).trim() }); });
+  const out = {};
+  rows.slice(hi + 1).forEach(row => {
+    const key = safeKey(String(row[loginIdx] ?? '').trim().toLowerCase());
+    const n = String(row[nameIdx] ?? '').trim();
+    if (!key || !n) return;
+    const p = pathCols.filter(c => { const v = norm(row[c.i]); return v && !['0','no','n','false','-','x'].includes(v); }).map(c => c.label);
+    out[key] = { n, a: agencyIdx >= 0 ? String(row[agencyIdx] ?? '').trim() : '', p };
   });
+  return { people: out, aliases: {} };
+}
 
-  // If header detection fails, use known positions from the CSV
-  // Full Name = col 0, To Lodge = cols 2,3,4,5,6
-  const nIdx = nameIdx >= 0 ? nameIdx : 0;
-  const lIdxs = lodgeIndices.length > 0 ? lodgeIndices : [2,3,4,5];
-
-  matrixData = {};
-  let count = 0;
-
-  rows.slice(1).forEach(row => {
-    const name = (row[nIdx]||'').toString().trim();
-    if (!name) return;
-
-    // Collect certified paths from To Lodge columns
-    const certified = [];
-    lIdxs.forEach(i => {
-      const val = (row[i]||'').toString().trim();
-      // Skip empty, *, ?, FALSE, TRUE
-      if (val && val !== '*' && !val.endsWith('?') &&
-          val.toLowerCase() !== 'false' && val.toLowerCase() !== 'true' &&
-          val.length > 0) {
-        certified.push(val);
-      }
-    });
-
-    if (certified.length > 0) {
-      matrixData[name.toLowerCase()] = certified;
-      count++;
+function parseMatrixJSON(text) {
+  const d = JSON.parse(text);
+  const outPeople = {}, outAliases = {};
+  const src = (d && typeof d.matrix2 === 'object' && d.matrix2) || (d && typeof d.matrix === 'object' && d.matrix) || null;
+  if (!src) throw new Error('no matrix');
+  Object.keys(src).forEach(login => {
+    const v = src[login]; const key = safeKey(login); if (!key) return;
+    if (v && typeof v === 'object') {
+      const n = String(v.n || '').trim(); if (!n) return;
+      outPeople[key] = { n, a: String(v.a || '').trim(), p: toList(v.p).map(x => String(x).trim()).filter(Boolean) };
+    } else if (typeof v === 'string' && v.trim()) {
+      outPeople[key] = { n: v.trim(), a: '', p: [] };
     }
   });
+  if (d.aliases && typeof d.aliases === 'object') {
+    Object.keys(d.aliases).forEach(name => {
+      const k = aliasKey(name), login = safeKey(d.aliases[name] || '');
+      if (k && login) outAliases[k] = login;
+    });
+  }
+  return { people: outPeople, aliases: outAliases };
+}
 
-  const statusEl = document.getElementById('matrix-status');
-  if (statusEl) statusEl.textContent = `✅ Loaded ${count} associates with certified process paths`;
-  render(); saveToFirebase();
-  clearMatchCache();
-  toast(`Learning matrix loaded — ${count} associates with certifications`);
+function writeMatrix(newPeople, newAliases) {
+  setStatus('saving');
+  const jobs = [update(ref(db, 'board/people'), newPeople)];
+  if (Object.keys(newAliases).length) jobs.push(update(ref(db, 'board/aliases'), newAliases));
+  return Promise.all(jobs).then(() => { setStatus('saved'); setTimeout(() => setStatus(connected ? 'live' : 'offline'), 1500); });
+}
+
+function importMatrix(parsed) {
+  const incoming = Object.keys(parsed.people);
+  if (!incoming.length) { toast('No people found in that file — nothing was changed'); return; }
+  const added = incoming.filter(k => !people[k]).length;
+  // merge: people in the file are added / updated, everyone already loaded stays
+  writeMatrix(parsed.people, parsed.aliases).then(() => {
+    const statusEl = document.getElementById('matrix-status');
+    if (statusEl) statusEl.textContent = `✅ ${incoming.length} people read from file — ${added} new, ${incoming.length - added} updated`;
+    toast(`Matrix imported — ${incoming.length} people (${added} new)`);
+  }).catch(err => { console.error(err); setStatus('error'); toast('Could not save the matrix — check your connection'); });
 }
 
 window.clearMatrix = () => {
-  if (confirm('Clear all learning matrix data?')) {
-    matrixData = {};
-    render(); saveToFirebase();
-    toast('Matrix data cleared');
-    const statusEl = document.getElementById('matrix-status');
-    if (statusEl) statusEl.textContent = '';
+  const n = Object.keys(people).length;
+  if (!n) { toast('No matrix data loaded'); return; }
+  if (!confirm(`Clear the matrix (${n} people) for EVERYONE? Agencies and path badges will disappear until it is imported again.`)) return;
+  expectMatrixClear = true;
+  Promise.all([set(ref(db, 'board/people'), null), set(ref(db, 'board/aliases'), null)])
+    .then(() => { toast('Matrix data cleared'); const el = document.getElementById('matrix-status'); if (el) el.textContent = ''; })
+    .catch(() => { expectMatrixClear = false; setStatus('error'); });
+};
+
+/* ── NAME SELECTION (choose exactly who a card is) ── */
+let pickTarget = null;
+window.openPicker = (s,pi,ai) => {
+  const pp = data[s][pi], a = pp?.associates[ai]; if (!a) return;
+  if (!Object.keys(people).length) { toast('Import the learning matrix first'); return; }
+  const cur = personFor(a);
+  const saved = aliases[aliasKey(a.name)];
+  pickTarget = { s, ppName: pp.name, who: a.name, login: a.login, curKey: cur?.key || null };
+  document.getElementById('picker-title').textContent = a.name;
+  const bits = [];
+  bits.push(cur ? `Currently: <strong>${esc(cur.n)}</strong> · <span class="login-tag">${esc(cur.key)}</span> · ${esc(cur.a || 'no agency')}${cur.picked ? ' · chosen by hand on this card' : ''}`
+                : a.login === UNBOUND ? 'Currently unbound — not linked to anyone.' : 'Not matched to anyone in the matrix yet.');
+  if (saved && people[saved]) bits.push(`Saved pairing for this name: <strong>${esc(people[saved].n)}</strong> <span class="login-tag">${esc(saved)}</span>`);
+  const same = sharedNameCount(a.name);
+  if (same > 1) bits.push(`<span style="color:#B45309;font-weight:600;">${same} people in the matrix share this exact name — they are listed first.</span>`);
+  document.getElementById('picker-current').innerHTML = bits.join('<br>');
+  document.getElementById('picker-remember').checked = !cur && a.login !== UNBOUND && same <= 1;
+  document.getElementById('picker-auto').style.display = a.login ? '' : 'none';
+  document.getElementById('picker-unbind').style.display = (cur || saved) ? '' : 'none';
+  const inp = document.getElementById('picker-search');
+  inp.value = a.name; renderPickerList();
+  document.getElementById('picker-overlay').classList.add('open');
+  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+};
+window.closePicker = () => { document.getElementById('picker-overlay').classList.remove('open'); pickTarget = null; };
+// who on this shift's board is currently shown as a given login
+function cardsShowing(shift, key) {
+  const out = [];
+  data[shift].forEach(p => p.associates.forEach(a => { if (personFor(a)?.key === key) out.push({ pp: p.name, a }); }));
+  return out;
+}
+window.renderPickerList = () => {
+  const raw = document.getElementById('picker-search').value;
+  const q = raw.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(t => t.length > 1);
+  const qNorm = normaliseName(raw).str;
+  const el = document.getElementById('picker-list');
+  if (!q.length) { el.innerHTML = '<div class="picker-empty">Type a name or login…</div>'; return; }
+  const hits = [];
+  for (const key of Object.keys(people)) {
+    const p = people[key]; if (!p || !p.n) continue;
+    const hay = (p.n + ' ' + key).toLowerCase();
+    const score = q.filter(t => hay.includes(t)).length;
+    const exact = qNorm && normaliseName(p.n).str === qNorm;
+    if (score || exact) hits.push({ key, p, score, exact });
   }
+  hits.sort((x,y) => (y.exact - x.exact) || y.score - x.score || x.p.n.localeCompare(y.p.n) || x.key.localeCompare(y.key));
+  const t = pickTarget;
+  el.innerHTML = hits.length ? hits.slice(0,40).map(({key,p,exact}) => {
+    const ag = (p.a||'').trim();
+    const isCur = t && t.curKey === key;
+    const onBoard = t ? cardsShowing(t.s, key).filter(c => !(c.pp === t.ppName && sameCard(c.a, t.who, t.login))) : [];
+    const note = isCur ? '<span class="picker-note cur">current</span>'
+               : onBoard.length ? `<span class="picker-note">on board · ${esc(onBoard[0].pp)}${t.curKey && onBoard[0].a.name === t.who ? ' · will swap' : ''}</span>` : '';
+    return `<button class="picker-row${isCur ? ' current' : ''}${exact ? ' exact' : ''}" onclick="pickPerson('${esc(key)}')">
+      <span class="agency-pill ${agencyClass(ag)}">${esc(ag || '—')}</span>
+      <span class="picker-name">${esc(p.n)}</span>
+      <span class="login-tag">${esc(key)}</span>${note}
+      <span class="picker-paths">${toList(p.p).map(b => `<span class="badge-matrix">${esc(b)}</span>`).join('')}</span>
+    </button>`;
+  }).join('') : '<div class="picker-empty">Nobody in the matrix matches that.</div>';
+};
+window.pickPerson = key => {
+  const t = pickTarget; if (!t || !people[key]) return;
+  const remember = document.getElementById('picker-remember').checked;
+  // Swap: if a card with the SAME name is already showing this person, it takes this card's previous person
+  const other = t.curKey && t.curKey !== key
+    ? cardsShowing(t.s, key).find(c => c.a.name === t.who && !(c.pp === t.ppName && sameCard(c.a, t.who, t.login))) : null;
+  const otherRef = other ? { pp: other.pp, who: other.a.name, login: other.a.login } : null;
+  mutate(t.s, paths => {
+    // find both cards before changing either, so the swap can't land on the same card twice
+    const hit = findCard(paths, t.ppName, t.who, t.login); if (!hit) return;
+    let o = null;
+    if (otherRef) {
+      const op = findPath(paths, otherRef.pp);
+      o = op && (op.associates.find(x => x !== hit.a && sameCard(x, otherRef.who, otherRef.login)) || op.associates.find(x => x !== hit.a && x.name === otherRef.who));
+    }
+    hit.a.login = key;
+    if (o) o.login = t.curKey;
+  }).then(ok => { if (ok) toast(otherRef ? `Swapped the two ${t.who} cards` : `${t.who} → ${people[key].n} (${key})`); });
+  if (remember) update(ref(db, 'board/aliases'), { [aliasKey(t.who)]: key }).catch(() => {});
+  closePicker();
+};
+window.pickAuto = () => {
+  const t = pickTarget; if (!t) return;
+  mutate(t.s, paths => { const hit = findCard(paths, t.ppName, t.who, t.login); if (hit) delete hit.a.login; });
+  closePicker();
+};
+// Unbind: this card is linked to nobody, and any saved pairing for the name is forgotten
+window.pickUnbind = () => {
+  const t = pickTarget; if (!t) return;
+  mutate(t.s, paths => { const hit = findCard(paths, t.ppName, t.who, t.login); if (hit) hit.a.login = UNBOUND; })
+    .then(ok => { if (ok) toast(`${t.who} unbound`); });
+  if (aliases[aliasKey(t.who)]) set(ref(db, `board/aliases/${aliasKey(t.who)}`), null).catch(() => {});
+  closePicker();
+};
+/* saved name pairings list (matrix panel) */
+function renderPairings() {
+  const el = document.getElementById('pairings'); if (!el) return;
+  const keys = Object.keys(aliases).sort();
+  el.innerHTML = `<summary>Saved name pairings (${keys.length})</summary>` + (keys.length
+    ? keys.map((k,i) => { const p = people[aliases[k]]; return `<div class="pair-row"><span class="pair-name">${esc(k)}</span><span>→</span>
+        <span>${p ? esc(p.n) : '<em>not in matrix</em>'}</span><span class="login-tag">${esc(aliases[k])}</span>
+        <button class="btn btn-ghost" style="height:22px;font-size:11px;color:#DC2626;margin-left:auto;" onclick="unbindPairing(${i})">Unbind</button></div>`; }).join('')
+    : '<div class="restore-empty" style="padding:4px 0;">None yet. Pairings are saved when you pick a person with "Remember for this name" ticked.</div>');
+  window._pairKeys = keys;
+}
+window.unbindPairing = i => {
+  const k = (window._pairKeys||[])[i]; if (!k) return;
+  set(ref(db, `board/aliases/${k}`), null).then(() => toast(`Pairing for "${k}" removed`)).catch(() => toast('Could not remove pairing'));
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
+
+/* ── AGENCY CONFIRMATION TABLE ── */
+const AGENCY_ORDER = ['Randstad','Manpower','IDL'];
+function agencyBreakdown(shift) {
+  const paths = data[shift]; const by = {};
+  paths.forEach(p => p.associates.forEach(a => {
+    const ag = agencyOf(a);
+    const g = by[ag] || (by[ag] = { total: 0, ticked: 0, absent: 0, perPath: {}, names: {} });
+    if (a.absent) { g.absent++; return; }
+    g.total++; if (a.checked) g.ticked++;
+    g.perPath[p.name] = (g.perPath[p.name] || 0) + 1;
+    (g.names[p.name] || (g.names[p.name] = [])).push({ name: a.name, login: personFor(a)?.key || '', checked: a.checked });
+  }));
+  const rank = k => { const i = AGENCY_ORDER.indexOf(k); return i >= 0 ? i : k === 'No agency' ? 98 : k === 'Not in matrix' ? 99 : 50; };
+  const order = Object.keys(by).sort((x,y) => rank(x) - rank(y) || x.localeCompare(y));
+  return { paths, by, order };
+}
+window.toggleAgency = () => {
+  const panel = document.getElementById('agency-panel');
+  const open = !panel.classList.contains('open');
+  ['import-panel','matrix-panel','restore-panel'].forEach(id => document.getElementById(id).classList.remove('open'));
+  panel.classList.toggle('open', open);
+  if (open) renderAgencyTable();
+};
+function renderAgencyTable() {
+  const { paths, by, order } = agencyBreakdown(activeShift);
+  const el = document.getElementById('agency-body');
+  document.getElementById('agency-shift-label').textContent = `${shiftLabel(activeShift)} Shift`;
+  if (!order.length) { el.innerHTML = '<div class="restore-empty">Nobody on this shift yet.</div>'; return; }
+  const cols = paths.filter(p => order.some(k => by[k].perPath[p.name]));
+  const sum = f => order.reduce((s,k) => s + f(by[k]), 0);
+  const cell = n => n ? n : '<span class="ag-zero">·</span>';
+  const head = `<tr><th class="ag-l">Agency</th>${cols.map(p => `<th>${esc(p.name)}</th>`).join('')}<th>Total</th><th>Ticked</th><th>To tick</th><th>Absent</th><th></th></tr>`;
+  const rows = order.map((k,i) => { const g = by[k]; return `<tr>
+      <td class="ag-l"><span class="agency-pill ${agencyClass(k)}">${esc(k)}</span></td>
+      ${cols.map(p => `<td>${cell(g.perPath[p.name]||0)}</td>`).join('')}
+      <td class="ag-strong">${g.total}</td><td class="ag-ok">${g.ticked}</td><td class="${g.total-g.ticked ? 'ag-warn' : ''}">${g.total-g.ticked}</td><td>${cell(g.absent)}</td>
+      <td><button class="btn" style="height:24px;font-size:11px;" onclick="copyAgency(${i})">Copy list</button></td></tr>`; }).join('');
+  const foot = `<tr class="ag-foot"><td class="ag-l">Total</td>${cols.map(p => `<td>${sum(g => g.perPath[p.name]||0)}</td>`).join('')}<td>${sum(g=>g.total)}</td><td>${sum(g=>g.ticked)}</td><td>${sum(g=>g.total-g.ticked)}</td><td>${sum(g=>g.absent)}</td><td></td></tr>`;
+  const lists = order.map(k => { const g = by[k]; return `<details class="ag-details"><summary><span class="agency-pill ${agencyClass(k)}">${esc(k)}</span> ${g.total} ${g.total === 1 ? 'person' : 'people'}</summary>
+      ${cols.filter(p => g.names[p.name]).map(p => `<div class="ag-group"><span class="ag-group-name">${esc(p.name)} (${g.names[p.name].length})</span>
+        ${g.names[p.name].map(n => `<span class="ag-person${n.checked ? ' ticked' : ''}">${n.checked ? '✓ ' : ''}${esc(n.name)}${n.login ? ` <span class="login-tag">${esc(n.login)}</span>` : ''}</span>`).join('')}</div>`).join('')}
+    </details>`; }).join('');
+  el.innerHTML = `<table class="ag-table"><thead>${head}</thead><tbody>${rows}${foot}</tbody></table>${lists}`;
+  window._agencyOrder = order;
+}
+window.copyAgency = i => {
+  const { paths, by } = agencyBreakdown(activeShift);
+  const k = (window._agencyOrder||[])[i]; const g = by[k]; if (!g) return;
+  const sh = activeShift === 'day' ? 'DS' : 'NS';
+  const lines = [`Hi team, please see the ${sh} list for ${k} today:`, ''];
+  paths.forEach(p => { const ns = g.names[p.name]; if (!ns) return;
+    lines.push(`${sh} – ${p.name}`); ns.forEach(n => lines.push(`• ${n.name}`)); lines.push(''); });
+  lines.push(`Total: ${g.total}`, 'Let me know if anything looks off.');
+  navigator.clipboard.writeText(lines.join('\n')).then(() => toast(`${k} list copied`));
+};
+
+/* ── COPY A COLUMN (names or logins, one per line; absent people left out) ── */
+window.copyColumn = (s, pi, what) => {
+  const pp = data[s][pi]; if (!pp) return;
+  let list = pp.associates.filter(a => !a.absent);
+  if (sortAZ) list = list.slice().sort((x, y) => x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
+  if (!list.length) { toast(`Nobody in ${pp.name} to copy`); return; }
+  let lines, msg;
+  if (what === 'logins') {
+    lines = list.map(a => personFor(a)?.key).filter(Boolean);
+    const missing = list.length - lines.length;
+    if (!lines.length) { toast(`No logins found for ${pp.name} — import the matrix or match the names`); return; }
+    msg = `Copied ${lines.length} login${lines.length === 1 ? '' : 's'} from ${pp.name}` + (missing ? ` — ${missing} without a login skipped` : '');
+  } else {
+    lines = list.map(a => a.name);
+    msg = `Copied ${lines.length} name${lines.length === 1 ? '' : 's'} from ${pp.name}`;
+  }
+  navigator.clipboard.writeText(lines.join('\n')).then(() => toast(msg)).catch(() => toast('Could not copy — click the page and try again'));
 };
 
 /* ── COPY ── */
@@ -891,7 +1461,7 @@ window.copyBoardText = () => {
     const confirmed = p.associates.filter(a=>!a.absent);
     const absent    = p.associates.filter(a=>a.absent);
     const names = confirmed.map(a => {
-      const badges = getMatrixBadges(a.name);
+      const badges = pathsFor(a);
       return a.name + (badges.length ? ` [${badges.join('][')}`+']' : '');
     });
     lines.push(`${p.name} (${confirmed.length}): ${names.join(', ')||'—'}${absent.length?` | Absent: ${absent.map(a=>a.name).join(', ')}`:''} `);
@@ -903,13 +1473,17 @@ window.copyBoardText = () => {
 window.toast = msg => {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
-  setTimeout(()=>el.classList.remove('show'), 2800);
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(()=>el.classList.remove('show'), 2800);
 };
 
 /* ── INIT ── */
 document.getElementById('date-display').textContent =
   new Date().toLocaleDateString('en-AU',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-setStatus('live');
+{ const l = lsGet('idl_lb_layout', null); if (l) { cardMinWidth = l.cardMinWidth || 200; columnCount = l.columnCount || 0; } }
+applyLayout();
+paintAZ();
+renderStats();
 </script>
 </body>
 </html>
