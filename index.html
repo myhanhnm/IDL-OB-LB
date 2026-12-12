@@ -378,7 +378,7 @@ button.agency-pill:hover { filter: brightness(0.94); }
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;">
         <div class="or-divider">or paste from Excel</div>
-        <textarea class="paste-box" id="paste-input" placeholder="Copy cells from Excel and paste here..."></textarea>
+        <textarea class="paste-box" id="paste-input" placeholder="Copy the name and process path columns from Excel and paste here — either order works, and &quot;Last, First&quot; names are flipped to &quot;First Last&quot;"></textarea>
       </div>
     </div>
     <input type="file" id="file-input" accept=".xlsx,.xls,.csv" onchange="handleFile(event)"/>
@@ -532,6 +532,14 @@ const PALETTE = [
 ];
 const gc  = i => PALETTE[i % PALETTE.length];
 const cap = s => (s||'').trim().toLowerCase().replace(/(^|[\s\-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+// "Last, First" -> "First Last"; drops employee numbers mixed into the name ("MOHAMED IQBAL 1697439, MOHAMED ALI")
+const tidyName = raw => {
+  let s = String(raw || '').replace(/\b\d{3,}\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const parts = s.split(',').map(x => x.trim()).filter(Boolean);
+  if (parts.length === 2) s = parts[1] + ' ' + parts[0];
+  else s = parts.join(' ');
+  return s.replace(/\s+/g, ' ').trim();
+};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SHIFTS = ['day','night'];
 const shiftLabel = s => s === 'day' ? 'Day' : 'Night';
@@ -744,8 +752,7 @@ function renderAll() { SHIFTS.forEach(renderShift); updateTabCounts(); }
 /* ── MATRIX MATCHING ── */
 function normaliseName(name) {
   if (!name) return { words: [], str: '' };
-  let s = String(name).toLowerCase();
-  s = s.replace(/\(.*?\)/g, '');
+  let s = tidyName(String(name).replace(/\(.*?\)/g, '')).toLowerCase();
   s = s.replace(/\b(mr|mrs|ms|dr|miss)\.?\b/g, '');
   s = s.replace(/[^a-z\s]/g, ' ');
   s = s.trim().replace(/\s+/g, ' ');
@@ -1191,39 +1198,71 @@ window.parsePaste = () => {
 function loadRows(rows) {
   if (!rows.length) return false;
   const shift = activeShift;
-  const header = rows[0].map(h=>(h||'').toString().toLowerCase().trim());
-  const nameIdx    = header.indexOf('employee name');
-  const sectionIdx = header.indexOf('section');
-  const statusIdx  = header.indexOf('status');
-  const isHR = nameIdx>=0 && sectionIdx>=0;
+  rows = rows.map(r => (r||[]).map(c => (c ?? '').toString().trim())).filter(r => r.some(c => c));
+  if (!rows.length) { toast('No people found in that file — the board was left as it is'); return false; }
+  const NAME_H = ['employee name','name','associate','associate name','employee','full name'];
+  const SECT_H = ['section','process path','path','job','area','department','function','role'];
+  const LOGIN_H = ['business id','businessid','login','username','user name','user id','userid','alias'];
+  let headRow = -1, nameIdx = -1, sectionIdx = -1, statusIdx = -1, loginIdx = -1;
+  for (let i = 0; i < Math.min(rows.length, 10); i++) {
+    const h = rows[i].map(c => c.toLowerCase());
+    const ni = h.findIndex(c => NAME_H.includes(c)), si = h.findIndex(c => SECT_H.includes(c));
+    const li = h.findIndex(c => LOGIN_H.includes(c));
+    if (si >= 0 && (ni >= 0 || li >= 0)) { headRow = i; nameIdx = ni; sectionIdx = si; loginIdx = li; statusIdx = h.indexOf('status'); break; }
+  }
+  const isHR = headRow >= 0;
+  // No header row: work out which side holds the names. Names are mostly different from each other,
+  // process paths repeat — and a "Last, First" comma is a give-away for the name column.
+  let nameFirst = false;
+  if (!isHR) {
+    const firsts = [], lasts = [];
+    rows.forEach(r => { const c = r.filter(x => x); if (c.length >= 2) { firsts.push(c[0]); lasts.push(c[c.length-1]); } });
+    const commas = a => a.filter(x => x.includes(',')).length, uniq = a => new Set(a.map(x => x.toLowerCase())).size;
+    if (commas(firsts) !== commas(lasts)) nameFirst = commas(firsts) > commas(lasts);
+    else nameFirst = uniq(firsts) > uniq(lasts);
+  }
   const PP_MAP = { 'batch sort':'Sort', 'ship dock':'Ship', 'pick indirect':'Pick Indirect', 'pack indirect':'Pack Indirect' };
   // Build the new board on the side first — the live board is only replaced once we know the file had people in it
-  const fresh = []; let count = 0;
-  rows.slice(isHR?1:0).forEach(cols => {
-    let ppName, empName, absent=false;
+  const fresh = []; let count = 0, byLogin = 0; const unknownLogins = [];
+  const loginKeys = new Map(Object.keys(people).map(k => [k.toLowerCase(), k]));
+  rows.slice(isHR?headRow+1:0).forEach(cols => {
+    let ppName, empName, absent=false, login='', rawLogin='';
     if (isHR) {
       empName = (cols[nameIdx]||'').toString().trim();
+      rawLogin = loginIdx >= 0 ? (cols[loginIdx]||'').toString().trim() : '';
+      login = loginKeys.get(rawLogin.toLowerCase()) || '';
       ppName  = (cols[sectionIdx]||'').toString().trim();
       absent  = (cols[statusIdx]||'').toString().toLowerCase().includes('absent');
     } else {
-      ppName  = (cols[0]||'').toString().trim();
-      empName = (cols[1]||'').toString().trim();
+      const c = cols.filter(x => x);
+      if (c.length < 2) return;
+      if (nameFirst) { empName = c[0]; ppName = c[c.length-1]; }
+      else           { ppName  = c[0]; empName = c[1]; }
     }
-    if (!ppName || !empName) return;
-    empName = cap(empName);
+    if (!ppName || (!empName && !rawLogin)) return;
+    empName = cap(tidyName(empName));
+    // username column: the login decides who it is; the name is only what the card shows
+    if (!empName) empName = login ? people[login].n : rawLogin;
+    if (!empName) return;
     const statusVal = isHR ? (cols[statusIdx]||'').toString().toLowerCase() : '';
     if (statusVal.includes('open') || statusVal.includes('unconfirmed') || empName.toLowerCase().includes('open shift')) return;
     const ppKey = ppName.toLowerCase().trim();
     if (PP_MAP[ppKey]) ppName = PP_MAP[ppKey];
     let path = fresh.find(p=>p.name.toLowerCase()===ppName.toLowerCase());
     if (!path) { path={name:ppName,associates:[]}; fresh.push(path); }
-    if (!path.associates.find(a=>a.name===empName)) { path.associates.push({name:empName,absent,checked:false}); count++; }
+    if (login) {
+      if (path.associates.find(a => a.login === login)) return;
+      path.associates.push({name:empName,absent,checked:false,login}); count++; byLogin++;
+    } else {
+      if (rawLogin) unknownLogins.push(rawLogin);
+      if (!path.associates.find(a => a.name===empName && !a.login)) { path.associates.push({name:empName,absent,checked:false}); count++; }
+    }
   });
   if (!count) { toast('No people found in that file — the board was left as it is'); return false; }
   // carry over people chosen by hand for a name, when that name was only ever pinned to one person
   const pinned = {};
   data[shift].forEach(p => p.associates.forEach(a => { if (a.login) pinned[a.name] = (a.name in pinned && pinned[a.name] !== a.login) ? null : a.login; }));
-  fresh.forEach(p => p.associates.forEach(a => { if (pinned[a.name]) a.login = pinned[a.name]; }));
+  fresh.forEach(p => p.associates.forEach(a => { if (!a.login && pinned[a.name]) a.login = pinned[a.name]; }));
   const existing = headcount(data[shift]);
   if (existing && !confirm(`Replace the ${shiftLabel(shift)} Shift board (${existing} people) with this roster (${count} people)?\n\nA copy of the current board is saved first.`)) return false;
   if (existing) saveBackup(shift, data[shift], 'Before roster import');
@@ -1231,7 +1270,9 @@ function loadRows(rows) {
     if (!ok) return;
     document.getElementById('import-panel').classList.remove('open');
     const ab = fresh.reduce((s,p)=>s+p.associates.filter(a=>a.absent).length,0);
-    toast(`Imported ${count} people${ab?` (${ab} absent)`:''} into ${shiftLabel(shift)} Shift`);
+    let msg = `Imported ${count} people${ab?` (${ab} absent)`:''} into ${shiftLabel(shift)} Shift`;
+    if (loginIdx >= 0) msg += ` · ${byLogin} matched by username` + (unknownLogins.length ? ` · ${unknownLogins.length} not in the matrix: ${unknownLogins.slice(0,6).join(', ')}${unknownLogins.length>6?'…':''}` : '');
+    toast(msg);
   });
   return true;
 }
