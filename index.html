@@ -1209,9 +1209,23 @@ function readFile(file) {
   reader.readAsBinaryString(file);
 }
 
+// tab-separated text as Excel copies it — a cell with line breaks inside arrives wrapped in "quotes"
+function parseTSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+    if (ch === '"' && cur === '') { q = true; continue; }
+    if (ch === '\t') { row.push(cur.trim()); cur = ''; continue; }
+    if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i+1] === '\n') i++; row.push(cur.trim()); rows.push(row); row = []; cur = ''; continue; }
+    cur += ch;
+  }
+  row.push(cur.trim()); rows.push(row);
+  return rows;
+}
 window.parsePaste = () => {
   const raw = document.getElementById('paste-input').value.trim(); if (!raw) return;
-  if (loadRows(raw.split('\n').map(r=>r.split(/\t/).map(c=>c.trim())))) document.getElementById('paste-input').value='';
+  if (loadRows(parseTSV(raw))) document.getElementById('paste-input').value='';
 };
 
 /* ── UKG "Location Schedule" REPORT ──
@@ -1224,14 +1238,22 @@ const SCHED_JOBS = { batchsort:'Sort', shipdock:'Ship', transferouttso:'TSO', ts
 const jobKey = v => String(v||'').toLowerCase().replace(/[^a-z0-9]/g, '');
 function parseSchedule(rows) {
   const cell = (r, i) => String((r && r[i]) ?? '').trim();
-  const dayOf = v => { const k = String(v||'').toLowerCase().trim().slice(0,3); return SCHED_DAYS.includes(k) && /^[a-z]+$/i.test(String(v).trim()) ? k : ''; };
+  const dayOf = v => { const t = String(v||'').trim(), k = t.toLowerCase().slice(0,3); return SCHED_DAYS.includes(k) && /^[a-z]+$/i.test(t) ? k : ''; };
   const isHead = r => r && r.some(c => String(c).trim().toLowerCase() === 'job') && r.some(c => dayOf(c));
-  if (!rows.some(isHead)) return null;
+  const timeRe = /(\d{1,2}):(\d{2})\s*([AP]M)\s*-\s*\d{1,2}:\d{2}\s*[AP]M/i;
+  const hasHead = rows.some(isHead);
+  if (!hasHead) {
+    // no "Job | Mon" heading (e.g. only the people rows were copied): still a schedule if the rows carry shift times,
+    // unless it is the ordinary roster with its own Name / Section headings
+    const NAME_H = ['employee name','name','associate','associate name','employee','full name'], SECT_H = ['section','process path','path','job','area','department','function','role'];
+    if (rows.slice(0, 10).some(r => { const h = (r||[]).map(c => String(c).trim().toLowerCase()); return h.some(c => NAME_H.includes(c)) && h.some(c => SECT_H.includes(c)); })) return null;
+    if (rows.filter(r => (r||[]).some(c => timeRe.test(String(c)))).length < 3) return null;
+  }
   const today = SCHED_DAYS[(new Date().getDay() + 6) % 7];
-  const timeRe = /(\d{1,2}):(\d{2})\s*([AP]M)/i;
-  const out = { day: [], night: [], skipped: 0, open: 0, dayLabel: '', multiDay: false, jobNames: {} };
+  const out = { day: [], night: [], open: 0, dayLabel: '', multiDay: false, jobNames: {}, sections: false };
   let agency = '', dept = '', jobIdx = -1, dayIdx = -1, cur = null, inOpen = false;
   rows.forEach(r => {
+    r = r || [];
     const filled = r.map((c, i) => String(c ?? '').trim() ? i : -1).filter(i => i >= 0);
     if (!filled.length) return;
     if (isHead(r)) {
@@ -1239,25 +1261,32 @@ function parseSchedule(rows) {
       const days = r.map((c, i) => ({ i, d: dayOf(c) })).filter(x => x.d);
       const pick = days.find(x => x.d === today) || days[0];
       if (days.length > 1) out.multiDay = true;
-      dayIdx = pick.i; out.dayLabel = cell(r, pick.i); cur = null; return;
+      dayIdx = pick.i; out.dayLabel = cell(r, pick.i); cur = null; inOpen = false; return;
     }
     const first = cell(r, filled[0]);
-    if (filled.length === 1 && filled[0] === 0 && first.split('/').length >= 4) {
-      const seg = first.split('/').map(x => x.trim()); dept = seg[seg.length-1].toUpperCase(); agency = seg[seg.length-2]; cur = null; return;
+    if (filled.length === 1 && first.split('/').length >= 4 && !timeRe.test(first)) {      // IDL/AU/VIC/XME6/<agency>/<dept>
+      const seg = first.split('/').map(x => x.trim()); dept = seg[seg.length-1].toUpperCase(); agency = seg[seg.length-2]; out.sections = true; cur = null; inOpen = false; return;
     }
-    if (jobIdx < 0) return;
-    const name = filled[0] < jobIdx ? first : '', job = cell(r, jobIdx), val = cell(r, dayIdx);
-    if (name && job) {
+    // where the shift time sits on this row: under the chosen day when there is a heading, otherwise wherever a time is
+    const tIdx = dayIdx >= 0 ? (cell(r, dayIdx) ? dayIdx : -1) : filled.find(i => timeRe.test(cell(r, i)));
+    const before = filled.filter(i => tIdx == null || tIdx < 0 ? true : i < tIdx);
+    const isPerson = before.length >= 2 && !timeRe.test(first) && !(before.length === filled.length && dayIdx < 0);
+    if (isPerson || (dayIdx >= 0 && jobIdx >= 0 && filled[0] < jobIdx && cell(r, jobIdx))) {
+      const name = first, job = jobIdx >= 0 && cell(r, jobIdx) ? cell(r, jobIdx) : cell(r, before[before.length-1]);
+      const val = tIdx != null && tIdx >= 0 ? cell(r, tIdx) : '';
       cur = null; inOpen = name.startsWith('<');
       if (inOpen) { if (val) out.open++; return; }
-      const m = val.match(timeRe); if (!m) return;                      // not rostered on that day
-      let h = (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0);
+      const m = val.match(timeRe); if (!m || !job || job === name) return;                 // not rostered on that day
+      const h = (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0);
       out.jobNames[jobKey(job)] = job;
       cur = { name, job, dept, agency, shift: (h >= 3 && h < 15) ? 'day' : 'night' };
       out[cur.shift].push(cur); return;
     }
-    if (!name && !job && val && inOpen && timeRe.test(val)) { out.open++; return; }
-    if (!name && !job && val && cur && !timeRe.test(val) && val.includes('/')) {   // transferred: "OB/Pick"
+    // a line with no name under a person: another open-shift time, or where a transferred shift is worked ("OB/Pick")
+    const val = dayIdx >= 0 ? cell(r, dayIdx) : (filled.length === 1 ? first : '');
+    if (!val) return;
+    if (timeRe.test(val)) { if (inOpen) out.open++; return; }
+    if (cur && val.includes('/') && val.split('/').length <= 3) {
       const t = val.replace(/\s+/g, ' ').trim(), k = t.indexOf('/');
       cur.dept = t.slice(0, k).trim().toUpperCase(); cur.job = t.slice(k + 1).trim(); cur.moved = true;
     }
@@ -1278,7 +1307,9 @@ function loadSchedule(sc) {
     const fresh = existing.map(name => ({ name, associates: [] }));     // keep the columns (and their layout) you already have
     let count = 0, skipped = 0, moved = 0;
     sc[shift].forEach(x => {
-      if (!SCHED_DEPTS.includes(x.dept)) { skipped++; return; }
+      const jk = jobKey(x.job);
+      const inScope = x.dept ? SCHED_DEPTS.includes(x.dept) : !(/^(ib|qa)/.test(jk) || ['stow','receive','receivedock','noninventorysupport'].includes(jk));
+      if (!inScope) { skipped++; return; }
       const nm = cap(tidyName(x.name)); if (!nm) return;
       const col = colFor(x.job);
       let path = fresh.find(p => p.name.toLowerCase() === col.toLowerCase());
