@@ -268,6 +268,14 @@ button.agency-pill:hover { filter: brightness(0.94); }
 .dm-text { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text2); word-break: break-all; text-align: center; }
 .dm-absent { opacity: 0.55; }
 .dm-note { grid-column: 1 / -1; font-size: 12px; color: var(--text2); padding: 20px; text-align: center; }
+.sched-box { width: min(520px, 94vw); }
+.sched-q { font-size: 13px; font-weight: 600; color: var(--idl-navy); }
+.sched-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px; color: var(--text2); cursor: pointer; }
+.sched-opt strong { color: #0F172A; font-size: 13px; }
+.sched-opt input { margin-top: 3px; width: 16px; height: 16px; }
+.sched-opt.off { opacity: 0.5; cursor: default; }
+.sched-note { font-size: 11px; color: var(--text2); }
+.sched-actions { display: flex; gap: 8px; }
 .dm-missing { font-size: 11px; color: #B45309; border-top: 1px solid var(--border); padding-top: 8px; }
 #dm-pop { position: fixed; z-index: 9999; display: none; background: #fff; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,0.25); padding: 14px 14px 10px; text-align: center; pointer-events: none; }
 #dm-pop.open { display: block; }
@@ -1238,8 +1246,9 @@ const SCHED_JOBS = { batchsort:'Sort', shipdock:'Ship', transferouttso:'TSO', ts
 const jobKey = v => String(v||'').toLowerCase().replace(/[^a-z0-9]/g, '');
 function parseSchedule(rows) {
   const cell = (r, i) => String((r && r[i]) ?? '').trim();
-  const dayOf = v => { const t = String(v||'').trim(), k = t.toLowerCase().slice(0,3); return SCHED_DAYS.includes(k) && /^[a-z]+$/i.test(t) ? k : ''; };
-  const isHead = r => r && r.some(c => String(c).trim().toLowerCase() === 'job') && r.some(c => dayOf(c));
+  const dayOf = v => { const t = String(v||'').trim().replace(/\.$/, ''), k = t.toLowerCase().slice(0,3); return SCHED_DAYS.includes(k) && /^[a-z]+$/i.test(t) && t.length <= 9 ? k : ''; };
+  const isJobH = c => /^(primary )?job$/.test(String(c).trim().toLowerCase());
+  const isHead = r => r && r.some(isJobH) && r.some(c => dayOf(c));
   const timeRe = /(\d{1,2}):(\d{2})\s*([AP]M)\s*-\s*\d{1,2}:\d{2}\s*[AP]M/i;
   const hasHead = rows.some(isHead);
   if (!hasHead) {
@@ -1257,11 +1266,11 @@ function parseSchedule(rows) {
     const filled = r.map((c, i) => String(c ?? '').trim() ? i : -1).filter(i => i >= 0);
     if (!filled.length) return;
     if (isHead(r)) {
-      jobIdx = r.findIndex(c => String(c).trim().toLowerCase() === 'job');
+      jobIdx = r.findIndex(isJobH);
       const days = r.map((c, i) => ({ i, d: dayOf(c) })).filter(x => x.d);
       const pick = days.find(x => x.d === today) || days[0];
       if (days.length > 1) out.multiDay = true;
-      dayIdx = pick.i; out.dayLabel = cell(r, pick.i); cur = null; inOpen = false; return;
+      dayIdx = pick.i; out.dayLabel = cell(r, pick.i).replace(/\.$/, ''); cur = null; inOpen = false; return;
     }
     const first = cell(r, filled[0]);
     if (filled.length === 1 && first.split('/').length >= 4 && !timeRe.test(first)) {      // IDL/AU/VIC/XME6/<agency>/<dept>
@@ -1325,16 +1334,33 @@ function loadSchedule(sc) {
   const res = { day: build('day'), night: build('night') };
   const shifts = SHIFTS.filter(s => res[s].count);
   if (!shifts.length) { toast('No outbound people found in that schedule — the board was left as it is'); return false; }
-  const skipped = res.day.skipped + res.night.skipped;
-  const lines = shifts.map(s => `${shiftLabel(s)} Shift: ${res[s].count} people (${res[s].moved} transferred in or moved)` + (headcount(data[s]) ? ` — replaces the ${headcount(data[s])} on the board now` : ''));
-  if (!confirm(`UKG schedule${sc.dayLabel ? ' for ' + sc.dayLabel : ''}\n\n${lines.join('\n')}\n\nLeft out: ${skipped} working in IB / QA, ${sc.open} open shifts.` +
-      (sc.multiDay ? `\n\nThis file has more than one day in it — only ${sc.dayLabel} is used.` : '') + `\n\nA copy of each board is saved first. Import?`)) return false;
-  shifts.forEach(s => { if (headcount(data[s])) saveBackup(s, data[s], 'Before schedule import'); });
-  Promise.all(shifts.map(s => mutate(s, paths => { paths.length = 0; clone(res[s].fresh).forEach(p => paths.push(p)); }))).then(oks => {
-    if (!oks.some(Boolean)) return;
-    document.getElementById('import-panel').classList.remove('open');
-    toast('Schedule imported — ' + shifts.map(s => `${shiftLabel(s)} ${res[s].count}`).join(', ') + ` · ${skipped} IB/QA left out`);
-  });
+  // let the user choose which board(s) this file goes onto — the tab being looked at is pre-ticked
+  let ov = document.getElementById('sched-overlay');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'sched-overlay'; ov.className = 'dm-overlay'; document.body.appendChild(ov); }
+  const pre = shifts.includes(activeShift) ? [activeShift] : shifts;
+  ov.innerHTML = `<div class="dm-box sched-box">
+    <div class="dm-head"><div><strong>UKG schedule${sc.dayLabel ? ' — ' + esc(sc.dayLabel) : ''}</strong></div></div>
+    <div class="sched-q">Which board should this go onto?</div>
+    ${SHIFTS.map(s => { const r = res[s], cur = headcount(data[s]); return `<label class="sched-opt${r.count ? '' : ' off'}">
+      <input type="checkbox" id="sched-${s}" ${r.count ? '' : 'disabled'} ${pre.includes(s) ? 'checked' : ''}>
+      <span><strong>${s === 'day' ? 'DS' : 'NS'} — ${shiftLabel(s)} Shift</strong><br>${r.count ? `${r.count} people in the file (${r.moved} on a transferred shift)` : 'nobody in the file for this shift'}${r.count && cur ? ` · replaces the ${cur} on the board now` : ''}</span></label>`; }).join('')}
+    <div class="sched-note">Left out: people working in IB / QA (${res.day.skipped} day, ${res.night.skipped} night) and ${sc.open} open shifts.${sc.multiDay ? ` This file has more than one day in it — only ${esc(sc.dayLabel)} is used.` : ''} A copy of each board is saved first. A board you leave unticked is not touched.</div>
+    <div class="sched-actions"><button class="btn btn-accent" id="sched-go">Import</button><button class="btn btn-ghost" id="sched-cancel">Cancel</button></div>
+  </div>`;
+  ov.classList.add('open');
+  const close = () => ov.classList.remove('open');
+  ov.querySelector('#sched-cancel').onclick = close;
+  ov.querySelector('#sched-go').onclick = () => {
+    const chosen = shifts.filter(s => ov.querySelector('#sched-' + s).checked);
+    if (!chosen.length) { toast('Tick DS, NS or both'); return; }
+    close();
+    chosen.forEach(s => { if (headcount(data[s])) saveBackup(s, data[s], 'Before schedule import'); });
+    Promise.all(chosen.map(s => mutate(s, paths => { paths.length = 0; clone(res[s].fresh).forEach(p => paths.push(p)); }))).then(oks => {
+      if (!oks.some(Boolean)) return;
+      document.getElementById('import-panel').classList.remove('open');
+      toast('Schedule imported — ' + chosen.map(s => `${shiftLabel(s)} ${res[s].count}`).join(', ') + (chosen.length < shifts.length ? ' · the other board was left as it is' : ''));
+    });
+  };
   return true;
 }
 
@@ -1779,7 +1805,7 @@ window.showCodes = (s, pi) => {
     });
   }).catch(() => { const grid = document.getElementById('dm-grid'); if (grid) grid.innerHTML = '<div class="dm-note">Could not load the barcode generator — check the connection and try again.</div>'; });
 };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCodes(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCodes(); document.getElementById('sched-overlay')?.classList.remove('open'); } });
 
 /* ── DATA MATRIX ON HOVER OVER A USERNAME ── */
 let dmTimer = null, dmFor = null;
