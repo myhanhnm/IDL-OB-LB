@@ -269,6 +269,11 @@ button.agency-pill:hover { filter: brightness(0.94); }
 .dm-absent { opacity: 0.55; }
 .dm-note { grid-column: 1 / -1; font-size: 12px; color: var(--text2); padding: 20px; text-align: center; }
 .dm-missing { font-size: 11px; color: #B45309; border-top: 1px solid var(--border); padding-top: 8px; }
+#dm-pop { position: fixed; z-index: 9999; display: none; background: #fff; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,0.25); padding: 14px 14px 10px; text-align: center; pointer-events: none; }
+#dm-pop.open { display: block; }
+#dm-pop canvas { display: block; margin: 0 auto; width: 150px; height: 150px; image-rendering: pixelated; }
+#dm-pop .dm-text { margin-top: 8px; font-family: 'DM Mono', monospace; font-size: 11px; color: #0F172A; white-space: nowrap; }
+#dm-pop .dm-note { font-size: 10px; color: #64748B; padding: 20px 10px; }
 .picker-row .login-tag { cursor: inherit; }
 .picker-row .login-tag:hover { background: #F1F5F9; border-color: #E2E8F0; color: var(--text2); }
 
@@ -1209,8 +1214,103 @@ window.parsePaste = () => {
   if (loadRows(raw.split('\n').map(r=>r.split(/\t/).map(c=>c.trim())))) document.getElementById('paste-input').value='';
 };
 
+/* ── UKG "Location Schedule" REPORT ──
+   Sections per home location (…/XME6/<agency>/<IB|OB|OTH|QA>), one row per person: name · Job · shift time.
+   A transferred shift has a second line under it with where they are working instead ("OB/Pick").
+   Both shifts are in the one file: a start time in the morning is Day, in the evening is Night. */
+const SCHED_DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
+const SCHED_DEPTS = ['OB','OTH'];                       // what belongs on the outbound board
+const SCHED_JOBS = { batchsort:'Sort', shipdock:'Ship', transferouttso:'TSO', tsopick:'TSO', vretpick:'VRET' };
+const jobKey = v => String(v||'').toLowerCase().replace(/[^a-z0-9]/g, '');
+function parseSchedule(rows) {
+  const cell = (r, i) => String((r && r[i]) ?? '').trim();
+  const dayOf = v => { const k = String(v||'').toLowerCase().trim().slice(0,3); return SCHED_DAYS.includes(k) && /^[a-z]+$/i.test(String(v).trim()) ? k : ''; };
+  const isHead = r => r && r.some(c => String(c).trim().toLowerCase() === 'job') && r.some(c => dayOf(c));
+  if (!rows.some(isHead)) return null;
+  const today = SCHED_DAYS[(new Date().getDay() + 6) % 7];
+  const timeRe = /(\d{1,2}):(\d{2})\s*([AP]M)/i;
+  const out = { day: [], night: [], skipped: 0, open: 0, dayLabel: '', multiDay: false, jobNames: {} };
+  let agency = '', dept = '', jobIdx = -1, dayIdx = -1, cur = null, inOpen = false;
+  rows.forEach(r => {
+    const filled = r.map((c, i) => String(c ?? '').trim() ? i : -1).filter(i => i >= 0);
+    if (!filled.length) return;
+    if (isHead(r)) {
+      jobIdx = r.findIndex(c => String(c).trim().toLowerCase() === 'job');
+      const days = r.map((c, i) => ({ i, d: dayOf(c) })).filter(x => x.d);
+      const pick = days.find(x => x.d === today) || days[0];
+      if (days.length > 1) out.multiDay = true;
+      dayIdx = pick.i; out.dayLabel = cell(r, pick.i); cur = null; return;
+    }
+    const first = cell(r, filled[0]);
+    if (filled.length === 1 && filled[0] === 0 && first.split('/').length >= 4) {
+      const seg = first.split('/').map(x => x.trim()); dept = seg[seg.length-1].toUpperCase(); agency = seg[seg.length-2]; cur = null; return;
+    }
+    if (jobIdx < 0) return;
+    const name = filled[0] < jobIdx ? first : '', job = cell(r, jobIdx), val = cell(r, dayIdx);
+    if (name && job) {
+      cur = null; inOpen = name.startsWith('<');
+      if (inOpen) { if (val) out.open++; return; }
+      const m = val.match(timeRe); if (!m) return;                      // not rostered on that day
+      let h = (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0);
+      out.jobNames[jobKey(job)] = job;
+      cur = { name, job, dept, agency, shift: (h >= 3 && h < 15) ? 'day' : 'night' };
+      out[cur.shift].push(cur); return;
+    }
+    if (!name && !job && val && inOpen && timeRe.test(val)) { out.open++; return; }
+    if (!name && !job && val && cur && !timeRe.test(val) && val.includes('/')) {   // transferred: "OB/Pick"
+      const t = val.replace(/\s+/g, ' ').trim(), k = t.indexOf('/');
+      cur.dept = t.slice(0, k).trim().toUpperCase(); cur.job = t.slice(k + 1).trim(); cur.moved = true;
+    }
+  });
+  return out;
+}
+function loadSchedule(sc) {
+  const build = shift => {
+    const existing = data[shift].map(p => p.name);
+    const colFor = job => {
+      const k = jobKey(job);
+      let nm = SCHED_JOBS[k] || sc.jobNames[k] || job.replace(/\s+/g, ' ').trim();
+      const nk = jobKey(nm);
+      return existing.find(e => jobKey(e) === nk)
+          || existing.find(e => { const ek = jobKey(e); return Math.min(ek.length, nk.length) >= 8 && (ek.startsWith(nk) || nk.startsWith(ek)); })
+          || nm;
+    };
+    const fresh = existing.map(name => ({ name, associates: [] }));     // keep the columns (and their layout) you already have
+    let count = 0, skipped = 0, moved = 0;
+    sc[shift].forEach(x => {
+      if (!SCHED_DEPTS.includes(x.dept)) { skipped++; return; }
+      const nm = cap(tidyName(x.name)); if (!nm) return;
+      const col = colFor(x.job);
+      let path = fresh.find(p => p.name.toLowerCase() === col.toLowerCase());
+      if (!path) { path = { name: col, associates: [] }; fresh.push(path); }
+      if (fresh.some(p => p.associates.some(a => a.name === nm))) return;
+      path.associates.push({ name: nm, absent: false, checked: false }); count++; if (x.moved) moved++;
+    });
+    const pinned = {};
+    data[shift].forEach(p => p.associates.forEach(a => { if (a.login) pinned[a.name] = (a.name in pinned && pinned[a.name] !== a.login) ? null : a.login; }));
+    fresh.forEach(p => p.associates.forEach(a => { if (pinned[a.name]) a.login = pinned[a.name]; }));
+    return { fresh, count, skipped, moved };
+  };
+  const res = { day: build('day'), night: build('night') };
+  const shifts = SHIFTS.filter(s => res[s].count);
+  if (!shifts.length) { toast('No outbound people found in that schedule — the board was left as it is'); return false; }
+  const skipped = res.day.skipped + res.night.skipped;
+  const lines = shifts.map(s => `${shiftLabel(s)} Shift: ${res[s].count} people (${res[s].moved} transferred in or moved)` + (headcount(data[s]) ? ` — replaces the ${headcount(data[s])} on the board now` : ''));
+  if (!confirm(`UKG schedule${sc.dayLabel ? ' for ' + sc.dayLabel : ''}\n\n${lines.join('\n')}\n\nLeft out: ${skipped} working in IB / QA, ${sc.open} open shifts.` +
+      (sc.multiDay ? `\n\nThis file has more than one day in it — only ${sc.dayLabel} is used.` : '') + `\n\nA copy of each board is saved first. Import?`)) return false;
+  shifts.forEach(s => { if (headcount(data[s])) saveBackup(s, data[s], 'Before schedule import'); });
+  Promise.all(shifts.map(s => mutate(s, paths => { paths.length = 0; clone(res[s].fresh).forEach(p => paths.push(p)); }))).then(oks => {
+    if (!oks.some(Boolean)) return;
+    document.getElementById('import-panel').classList.remove('open');
+    toast('Schedule imported — ' + shifts.map(s => `${shiftLabel(s)} ${res[s].count}`).join(', ') + ` · ${skipped} IB/QA left out`);
+  });
+  return true;
+}
+
 function loadRows(rows) {
   if (!rows.length) return false;
+  const sched = parseSchedule(rows);
+  if (sched) return loadSchedule(sched);
   const shift = activeShift;
   rows = rows.map(r => (r||[]).map(c => (c ?? '').toString().trim())).filter(r => r.some(c => c));
   if (!rows.length) { toast('No people found in that file — the board was left as it is'); return false; }
@@ -1632,6 +1732,7 @@ window.showCodes = (s, pi) => {
     <div class="dm-grid" id="dm-grid">${withLogin.length ? '<div class="dm-note">Loading…</div>' : '<div class="dm-note">Nobody in this column has a username yet — import the matrix or bind the names first.</div>'}</div>
     ${without.length ? `<div class="dm-missing">No username for ${without.length}: ${without.map(x => esc(x.name)).join(', ')}</div>` : ''}
   </div>`;
+  hideDm();
   ov.classList.add('open');
   if (!withLogin.length) return;
   loadDmLib().then(() => {
@@ -1648,6 +1749,47 @@ window.showCodes = (s, pi) => {
   }).catch(() => { const grid = document.getElementById('dm-grid'); if (grid) grid.innerHTML = '<div class="dm-note">Could not load the barcode generator — check the connection and try again.</div>'; });
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCodes(); });
+
+/* ── DATA MATRIX ON HOVER OVER A USERNAME ── */
+let dmTimer = null, dmFor = null;
+function dmPop() {
+  let el = document.getElementById('dm-pop');
+  if (!el) { el = document.createElement('div'); el.id = 'dm-pop'; document.body.appendChild(el); }
+  return el;
+}
+function hideDm() { clearTimeout(dmTimer); dmFor = null; document.getElementById('dm-pop')?.classList.remove('open'); }
+function placeDm(tag) {
+  const el = dmPop(), r = tag.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  let left = r.left + r.width / 2 - w / 2, top = r.bottom + 8;
+  if (top + h > window.innerHeight - 6) top = r.top - h - 8;
+  left = Math.max(6, Math.min(left, window.innerWidth - w - 6)); top = Math.max(6, top);
+  el.style.left = left + 'px'; el.style.top = top + 'px';
+}
+function showDm(tag) {
+  const login = tag.textContent.trim().toLowerCase();
+  if (!login || /\s/.test(login)) return;
+  const text = login + DM_DOMAIN, el = dmPop();
+  dmFor = tag;
+  el.innerHTML = `<div class="dm-note">Loading…</div>`; el.classList.add('open'); placeDm(tag);
+  loadDmLib().then(() => {
+    if (dmFor !== tag) return;
+    const cv = document.createElement('canvas');
+    window.bwipjs.toCanvas(cv, { bcid: 'datamatrix', text, scale: 6, padding: 4, backgroundcolor: 'FFFFFF' });
+    el.innerHTML = ''; el.appendChild(cv);
+    const cap = document.createElement('div'); cap.className = 'dm-text'; cap.textContent = text; el.appendChild(cap);
+    placeDm(tag);
+  }).catch(() => { if (dmFor === tag) { el.innerHTML = `<div class="dm-note">Could not load the barcode — check the connection</div>`; placeDm(tag); } });
+}
+document.addEventListener('mouseover', e => {
+  const tag = e.target.closest?.('.login-tag');
+  if (!tag || tag === dmFor) return;
+  clearTimeout(dmTimer); dmTimer = setTimeout(() => showDm(tag), 250);
+});
+document.addEventListener('mouseout', e => {
+  const tag = e.target.closest?.('.login-tag');
+  if (tag && !tag.contains(e.relatedTarget)) hideDm();
+});
+window.addEventListener('scroll', hideDm, true);
 
 document.addEventListener('click', e => {
   const tag = e.target.closest?.('.login-tag');
