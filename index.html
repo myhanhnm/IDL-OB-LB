@@ -183,9 +183,33 @@ body.dept-ib .dept-badge { color: #0F766E; }
 /* ASSOCIATES */
 .pp-body { padding: 6px; flex: 1; min-height: 28px; }
 .assoc-chip { display: flex; align-items: stretch; gap: 0; padding: 0; margin-bottom: 4px; border-radius: 7px; background: var(--bg); border: 1px solid transparent; overflow: hidden; cursor: grab; user-select: none; transition: box-shadow 0.1s, border-color 0.1s, opacity 0.1s; }
-.ag-block { flex: 0 0 26px; display: flex; align-items: center; justify-content: center; border: none; padding: 0; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; background: #CBD5E1; color: #475569; }
+.ag-block { --agc: #CBD5E1; --agt: #475569; flex: 0 0 26px; display: flex; align-items: center; justify-content: center; border: none; padding: 0; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; background: var(--agc); color: var(--agt); }
 .ag-block:hover { filter: brightness(0.92); }
-.ag-block.agb-randstad { background: #2563EB; color: #fff; } .ag-block.agb-manpower { background: #EA580C; color: #fff; } .ag-block.agb-idl { background: #1B3F7A; color: #fff; } .ag-block.agb-other { background: #7C3AED; color: #fff; } .ag-block.agb-unmatched { background: #FBBF24; color: #78350F; }
+.ag-block.agb-randstad { --agc: #2563EB; --agt: #fff; } .ag-block.agb-manpower { --agc: #EA580C; --agt: #fff; } .ag-block.agb-idl { --agc: #1B3F7A; --agt: #fff; } .ag-block.agb-other { --agc: #7C3AED; --agt: #fff; } .ag-block.agb-unmatched { --agc: #FBBF24; --agt: #78350F; }
+/* part shift: only half the block carries the agency colour — top = here for the first half, bottom = here for the second half; the striped half is when they are not here */
+.ag-block.half-1, .ag-block.half-2 { flex-direction: column; align-items: stretch; }
+.ag-block.half-1 { background: linear-gradient(to bottom, var(--agc) 50%, transparent 50%), repeating-linear-gradient(135deg, #FCD34D 0 3px, #FFFBEB 3px 7px); }
+.ag-block.half-2 { background: linear-gradient(to top, var(--agc) 50%, transparent 50%), repeating-linear-gradient(135deg, #FCD34D 0 3px, #FFFBEB 3px 7px); flex-direction: column-reverse; }
+.ag-block .agb-i, .ag-block .agb-h { flex: 1 1 50%; display: flex; align-items: center; justify-content: center; min-height: 17px; }
+.ag-block .agb-h { color: #78350F; font-size: 11px; font-weight: 700; }
+.time-tag { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text2); background: #fff; border: 1px solid #E2E8F0; border-radius: 3px; padding: 1px 5px; white-space: nowrap; }
+.time-tag.part { background: #FEF3C7; border-color: #F59E0B; color: #78350F; font-weight: 600; }
+.assoc-chip.part-shift { border-color: #FCD34D; }
+.assoc-chip.dim { opacity: 0.22; }
+/* a full shift with different hours: striped at the top for a later start, at the bottom for an earlier finish */
+.ag-block.ag-cut { background: linear-gradient(to bottom, transparent 0 var(--c1), var(--agc) var(--c1) var(--c2), transparent var(--c2) 100%), repeating-linear-gradient(135deg, #FCD34D 0 3px, #FFFBEB 3px 7px); }
+.tv-0 { --tvb: #DBEAFE; --tvc: #1D4ED8; --tve: #60A5FA; } .tv-1 { --tvb: #EDE9FE; --tvc: #6D28D9; --tve: #A78BFA; } .tv-2 { --tvb: #CFFAFE; --tvc: #0E7490; --tve: #22D3EE; }
+.tv-3 { --tvb: #FCE7F3; --tvc: #BE185D; --tve: #F472B6; } .tv-4 { --tvb: #E0E7FF; --tvc: #3730A3; --tve: #818CF8; } .tv-5 { --tvb: #F1F5F9; --tvc: #0F172A; --tve: #64748B; }
+.time-tag.tv { background: var(--tvb); color: var(--tvc); border-color: var(--tve); font-weight: 600; }
+.time-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.time-chip { font-family: 'DM Mono', monospace; font-size: 10px; padding: 2px 8px; border-radius: 20px; border: 1px solid #E2E8F0; background: #fff; color: var(--text2); cursor: pointer; white-space: nowrap; }
+.time-chip b { font-family: 'DM Sans', sans-serif; font-weight: 700; margin-left: 2px; }
+.time-chip.tv { background: var(--tvb); color: var(--tvc); border-color: var(--tve); }
+.time-chip.part { background: #FEF3C7; border-color: #F59E0B; color: #78350F; }
+.time-chip.none { border-style: dashed; }
+.time-chip.on { outline: 2px solid var(--idl-navy); outline-offset: 1px; }
+.time-chip.clear { font-family: 'DM Sans', sans-serif; border-color: var(--idl-navy); color: var(--idl-navy); }
+.pp-half { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 20px; background: #FEF3C7; color: #78350F; border: 1px solid #F59E0B; flex-shrink: 0; }
 .assoc-chip:last-child { margin-bottom: 0; }
 .assoc-chip:hover { border-color: var(--border); box-shadow: var(--shadow); background: var(--surface); }
 .assoc-chip.dragging { opacity: 0.3; }
@@ -305,6 +329,9 @@ button.agency-pill:hover { filter: brightness(0.94); }
 .restore-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid #FDE68A; font-size: 12px; }
 .restore-when { font-weight: 600; min-width: 150px; }
 .restore-meta { color: var(--text2); flex: 1; }
+.restore-row { flex-wrap: wrap; }
+.restore-row.armed { background: #FEF3C7; padding: 6px 8px; border-radius: 6px; }
+.restore-ask { font-weight: 600; color: #92400E; }
 .restore-empty { font-size: 12px; color: var(--text2); }
 .wipe-banner { display: none; align-items: center; gap: 10px; padding: 8px 1.5rem; background: #FEF3C7; border-bottom: 1px solid #F59E0B; font-size: 12px; font-weight: 500; color: #78350F; }
 .wipe-banner.open { display: flex; }
@@ -536,7 +563,7 @@ button.agency-pill:hover { filter: brightness(0.94); }
 </div>
 
 <div class="stats-bar" id="stats-bar"></div>
-<div class="drag-hint">Drag associates between process paths to reassign · drag a column by its header to move it, or drop it on another column to stack · tick the box to mark someone off — changes sync instantly for everyone</div>
+<div class="drag-hint">Drag associates between process paths to reassign · drag a column by its header to move it, or drop it on another column to stack · tick the box to mark someone off · shift times: <span class="time-tag part">½</span> part shift, coloured tag = different hours, striped part of the colour block = not here — changes sync instantly for everyone</div>
 
 <!-- DAY BOARD -->
 <div id="panel-day">
@@ -669,11 +696,71 @@ let peopleLoaded = false;
    Firebase drops empty lists and can hand arrays back as objects,
    so everything read from it is rebuilt into a safe shape first. */
 function toList(v) { return Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === 'object' ? Object.values(v).filter(x => x != null) : []); }
+/* ── SHIFT TIMES ── stored on a card as "HH:MM-HH:MM" (24h). Anything shorter than PART_MAX is a part shift. */
+const TIME_RANGE = /(\d{1,2})[:.](\d{2})\s*([AP]M)?\s*(?:-|–|to)\s*(\d{1,2})[:.](\d{2})\s*([AP]M)?/i;
+const PART_MAX = 7 * 60;
+function normTime(v) {
+  const m = String(v ?? '').match(TIME_RANGE); if (!m) return '';
+  const h24 = (h, ap) => { h = +h; if (ap) { h = h % 12 + (/p/i.test(ap) ? 12 : 0); } return h; };
+  const a = h24(m[1], m[3]), b = h24(m[4], m[6]);
+  if (a > 23 || b > 24 || +m[2] > 59 || +m[5] > 59) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(a)}:${m[2]}-${pad(b % 24)}:${m[5]}`;
+}
+const validTime = t => typeof t === 'string' && /^\d\d:\d\d-\d\d:\d\d$/.test(t);
+function span(t) { const s = +t.slice(0,2) * 60 + +t.slice(3,5); let e = +t.slice(6,8) * 60 + +t.slice(9,11); if (e <= s) e += 1440; return { s, e, len: e - s }; }
+// Everything is measured against the board's usual shift = its most common full-length time.
+//   usual time            → plain tag, solid colour block
+//   other full shifts     → their own tag colour (one per distinct time); the block is striped for the part of the usual shift they are not here
+//   part shifts (< 7 h)   → amber ½ tag, half the block striped
+const TV_COLOURS = 6;
+let timeStatsCache = { ref: null, val: null };
+function timeStats(paths) {
+  if (timeStatsCache.ref === paths) return timeStatsCache.val;
+  const n = {}; let none = 0, total = 0;
+  paths.forEach(p => p.associates.forEach(a => { total++; if (validTime(a.time)) n[a.time] = (n[a.time] || 0) + 1; else none++; }));
+  const times = Object.keys(n);
+  const byCount = (x, y) => n[y] - n[x] || x.localeCompare(y);
+  const full = times.filter(t => span(t).len >= PART_MAX).sort(byCount);
+  const parts = times.filter(t => span(t).len < PART_MAX).sort((x, y) => x.localeCompare(y));
+  const mainKey = full[0] || '', colour = {};
+  full.slice(1).forEach((t, i) => colour[t] = i % TV_COLOURS);
+  const val = { n, none, total, mainKey, main: mainKey ? span(mainKey) : null, full, parts, colour };
+  timeStatsCache = { ref: paths, val };
+  return val;
+}
+// how one card's time sits against the usual shift
+function timeInfo(a, st) {
+  if (!validTime(a.time)) return null;
+  const t = span(a.time), M = st.main, info = { time: a.time, usual: a.time === st.mainKey, part: null, late: 0, early: 0, f1: 0, f2: 0, colour: st.colour[a.time] };
+  if (M) { if (t.s < M.s - 240) { t.s += 1440; t.e += 1440; } info.late = Math.max(0, t.s - M.s); info.early = Math.max(0, M.e - t.e); info.before = Math.max(0, M.s - t.s); info.after = Math.max(0, t.e - M.e); }
+  if (t.len < PART_MAX) {
+    info.part = M ? ((t.s + t.e) / 2 <= (M.s + M.e) / 2 ? 1 : 2) : ((t.s % 1440 >= 180 && t.s % 1440 < 600) || (t.s % 1440 >= 900 && t.s % 1440 < 1200) ? 1 : 2);
+  } else if (M) {
+    // share of the usual shift they miss at each end; a sliver is drawn at least 16% tall so it can be seen
+    const frac = m => m >= 10 ? Math.min(0.45, Math.max(0.16, m / M.len)) : 0;
+    info.f1 = frac(info.late); info.f2 = frac(info.early);
+  }
+  return info;
+}
+const mins = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}` : `${m} min`;
+function timeTitle(info, st) {
+  if (!info) return '';
+  const usual = st.mainKey ? ` (usual shift ${showTime(st.mainKey)})` : '';
+  if (info.part) return `Part shift — here for the ${info.part === 1 ? 'first' : 'second'} half only${usual}`;
+  if (info.usual) return 'Rostered shift — the usual time on this board';
+  const bits = [];
+  if (info.late) bits.push(`starts ${mins(info.late)} later`); if (info.before) bits.push(`starts ${mins(info.before)} earlier`);
+  if (info.early) bits.push(`finishes ${mins(info.early)} earlier`); if (info.after) bits.push(`finishes ${mins(info.after)} later`);
+  return (bits.length ? `Different hours — ${bits.join(' and ')}` : 'Different hours') + usual;
+}
+const showTime = t => t.replace('-', '–');
+
 function normalisePaths(val) {
   return toList(val).filter(p => p && p.name).map(p => ({
     name: String(p.name),
     associates: toList(p.associates).filter(a => a && a.name).map(a => ({
-      name: String(a.name), absent: !!a.absent, checked: !!a.checked, ...(a.login ? { login: String(a.login) } : {})
+      name: String(a.name), absent: !!a.absent, checked: !!a.checked, ...(a.login ? { login: String(a.login) } : {}), ...(validTime(a.time) ? { time: a.time } : {})
     }))
   }));
 }
@@ -687,6 +774,7 @@ const findPath  = (paths, name) => paths.find(p => p.name === name);
    offline can therefore no longer overwrite everyone else's board. */
 function mutate(shift, fn, opts = {}) {
   if (!loaded[shift]) { toast('Still connecting to the board — try again in a moment'); return Promise.resolve(false); }
+  if (!opts.noAuto) autoBackup(shift);
   setStatus('saving');
   return runTransaction(ref(db, `${ROOT}/${shift}`), cur => {
     const paths = normalisePaths(cur);
@@ -710,41 +798,80 @@ const LS_BACKUPS = 'idl_lb_backups_v1' + LSX;
 const LS_LAST    = s => `idl_lb_last_${s}_v1${LSX}`;
 const LS_PEOPLE  = 'idl_lb_people_v1';
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { return false; } };
 const sharedBackups = { day: null, night: null };
 const expectEmpty   = { day: false, night: false };
 
+/* Copies are kept in two places: on this device, and in a shared list in the database that every
+   device sees (so Restore works on any laptop, not only the one that made the change).
+   "Auto-save" copies are taken before a change when the newest copy is more than AUTO_MIN minutes old,
+   so ticks, moves and removals can be undone too — not only imports and clears. */
+const AUTO = 'Auto-save', AUTO_MIN = 10, KEEP_EACH = 6;
+const sharedHistory = { day: [], night: [] };
+const lastCopyAt    = { day: 0, night: 0 };
+const isAuto = b => b.reason === AUTO;
+// newest first; keeps the last KEEP_EACH auto-saves and the last KEEP_EACH others, so auto-saves never push out a "before import" copy
+function keepers(list) {
+  const sorted = list.slice().sort((a,b) => (b.at||'').localeCompare(a.at||''));
+  return [...sorted.filter(isAuto).slice(0, KEEP_EACH), ...sorted.filter(b => !isAuto(b)).slice(0, KEEP_EACH)]
+    .sort((a,b) => (b.at||'').localeCompare(a.at||''));
+}
 function localBackups(shift) { return (lsGet(LS_BACKUPS, {})[shift] || []); }
 function saveBackup(shift, paths, reason) {
   if (!headcount(paths)) return null;
   const entry = { at: new Date().toISOString(), reason, paths: clone(paths) };
+  lastCopyAt[shift] = Date.now();
+  // on this device
   const all = lsGet(LS_BACKUPS, {});
   const list = all[shift] || [];
-  // don't stack identical copies
+  let localOk = true;
   if (!list.length || JSON.stringify(list[0].paths) !== JSON.stringify(entry.paths)) {
-    list.unshift(entry); all[shift] = list.slice(0, 6); lsSet(LS_BACKUPS, all);
+    list.unshift(entry); all[shift] = keepers(list);
+    localOk = lsSet(LS_BACKUPS, all);
+    if (!localOk) { all[shift] = all[shift].slice(0, 2); SHIFTS.forEach(o => { if (o !== shift && all[o]) all[o] = all[o].slice(0, 2); }); localOk = lsSet(LS_BACKUPS, all); }
   }
-  set(ref(db, `${ROOT}/backups/${shift}`), entry).catch(() => {});
+  // shared with everyone
+  const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  set(ref(db, `${ROOT}/history/${shift}/${key}`), entry)
+    .then(() => pruneHistory(shift))
+    .catch(() => { if (!localOk) toast('⚠ Could not save a restore copy of the board — check the connection before making big changes'); });
+  set(ref(db, `${ROOT}/backups/${shift}`), entry).catch(() => {});      // single latest slot, still read by older open tabs
   return entry;
 }
+function pruneHistory(shift) {
+  const keep = new Set(keepers(sharedHistory[shift]).map(b => b.key));
+  sharedHistory[shift].filter(b => !keep.has(b.key)).forEach(b => set(ref(db, `${ROOT}/history/${shift}/${b.key}`), null).catch(() => {}));
+}
+// taken just before a change, at most every AUTO_MIN minutes
+function autoBackup(shift) {
+  if (!headcount(data[shift]) || Date.now() - lastCopyAt[shift] < AUTO_MIN * 60000) return;
+  saveBackup(shift, data[shift], AUTO);
+}
 function allBackups(shift) {
-  const list = localBackups(shift).slice();
-  const sh = sharedBackups[shift];
-  if (sh && sh.paths && !list.some(b => b.at === sh.at)) list.push({ ...sh, shared: true });
-  return list.map(b => ({ ...b, paths: normalisePaths(b.paths) }))
-             .filter(b => headcount(b.paths))
-             .sort((a,b) => (b.at||'').localeCompare(a.at||''));
+  const seen = new Set(), list = [];
+  const add = (b, shared) => { if (!b || !b.paths || seen.has(b.at)) return; seen.add(b.at); list.push({ ...b, shared }); };
+  sharedHistory[shift].forEach(b => add(b, true));
+  localBackups(shift).forEach(b => add(b, false));
+  add(sharedBackups[shift], true);
+  const out = list.map(b => ({ ...b, paths: normalisePaths(b.paths) }))
+                  .filter(b => headcount(b.paths))
+                  .sort((a,b) => (b.at||'').localeCompare(a.at||''));
+  // drop a copy that is identical to the next newer one (e.g. "before clear" straight after "before import")
+  return out.filter((b, i) => i === 0 || JSON.stringify(b.paths) !== JSON.stringify(out[i-1].paths));
 }
 const fmtWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-AU', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); };
 
 function restoreBackup(shift, backup) {
-  const now = headcount(data[shift]);
-  if (now && !confirm(`Replace the current ${shiftLabel(shift)} Shift board (${now} people) with the copy from ${fmtWhen(backup.at)} (${headcount(backup.paths)} people)?`)) return;
-  if (now) saveBackup(shift, data[shift], 'Before restore');
-  mutate(shift, paths => { paths.length = 0; clone(backup.paths).forEach(p => paths.push(p)); }, { allowEmpty: true })
-    .then(ok => { if (ok) { hideBanner(); document.getElementById('restore-panel').classList.remove('open'); toast(`Restored ${shiftLabel(shift)} Shift — ${headcount(backup.paths)} people`); } });
+  if (headcount(data[shift])) saveBackup(shift, data[shift], 'Before restore');
+  restoreArmed = -1;
+  mutate(shift, paths => { paths.length = 0; clone(backup.paths).forEach(p => paths.push(p)); }, { allowEmpty: true, noAuto: true })
+    .then(ok => {
+      if (ok) { hideBanner(); document.getElementById('restore-panel').classList.remove('open'); toast(`Restored ${shiftLabel(shift)} Shift — ${headcount(backup.paths)} people`); }
+      else if (loaded[shift]) toast('Could not restore — the board did not accept the change. Check the connection and try again.');
+    });
 }
 
+let restoreArmed = -1;      // row waiting for "Yes, restore"
 window.toggleRestore = () => {
   const panel = document.getElementById('restore-panel');
   const open = !panel.classList.contains('open');
@@ -752,22 +879,31 @@ window.toggleRestore = () => {
   document.getElementById('matrix-panel').classList.remove('open');
   document.getElementById('agency-panel').classList.remove('open');
   panel.classList.toggle('open', open);
-  if (open) renderRestoreList();
+  restoreArmed = -1;
+  if (open) { renderRestoreList(); panel.scrollIntoView({ block: 'nearest' }); }
 };
 function renderRestoreList() {
   const list = allBackups(activeShift);
   const el = document.getElementById('restore-list');
-  document.getElementById('restore-shift-label').textContent = `${shiftLabel(activeShift)} Shift`;
+  const now = headcount(data[activeShift]);
+  document.getElementById('restore-shift-label').textContent = `${shiftLabel(activeShift)} Shift · ${now} people on the board now`;
   el.innerHTML = list.length
-    ? list.map((b,i) => `<div class="restore-row">
+    ? list.map((b,i) => `<div class="restore-row${i === restoreArmed ? ' armed' : ''}">
         <span class="restore-when">${esc(fmtWhen(b.at))}</span>
-        <span class="restore-meta">${headcount(b.paths)} people · ${b.paths.length} paths · ${esc(b.reason||'Saved copy')}${b.shared ? ' · shared' : ''}</span>
-        <button class="btn" onclick="restoreFromList(${i})">Restore</button>
+        <span class="restore-meta">${headcount(b.paths)} people · ${b.paths.reduce((n,p) => n + p.associates.filter(a => a.checked).length, 0)} ticked · ${b.paths.length} paths · ${esc(b.reason||'Saved copy')}${b.shared ? '' : ' · this device only'}</span>
+        ${i === restoreArmed
+          ? `<span class="restore-ask">Replace the ${now} on the board now?</span><button class="btn btn-accent" onclick="restoreFromList(${i}, true)">Yes, restore</button><button class="btn btn-ghost" onclick="restoreCancel()">No</button>`
+          : `<button class="btn" onclick="restoreFromList(${i})">Restore</button>`}
       </div>`).join('')
-    : '<div class="restore-empty">No saved copies for this shift yet. A copy is saved automatically before every clear or roster import, and whenever the board is emptied.</div>';
+    : `<div class="restore-empty">No saved copies for this shift yet. A copy is saved before every import, clear or restore, and every ${AUTO_MIN} minutes while the board is being changed.</div>`;
   window._restoreList = list;
 }
-window.restoreFromList = i => { const b = (window._restoreList||[])[i]; if (b) restoreBackup(activeShift, b); };
+window.restoreFromList = (i, sure) => {
+  const b = (window._restoreList||[])[i]; if (!b) return;
+  if (headcount(data[activeShift]) && !sure) { restoreArmed = i; renderRestoreList(); return; }
+  restoreBackup(activeShift, b);
+};
+window.restoreCancel = () => { restoreArmed = -1; renderRestoreList(); };
 
 /* banner shown when something has gone missing */
 let bannerAction = null;
@@ -816,6 +952,13 @@ SHIFTS.forEach(shift => {
   }, err => { console.error(err); setStatus('error'); });
 
   onValue(ref(db, `${ROOT}/backups/${shift}`), snap => { sharedBackups[shift] = snap.val(); }, () => {});
+  onValue(ref(db, `${ROOT}/history/${shift}`), snap => {
+    const v = snap.val() || {};
+    sharedHistory[shift] = Object.entries(v).filter(([, e]) => e && e.paths && e.at).map(([key, e]) => ({ ...e, key }));
+    const newest = Math.max(0, ...sharedHistory[shift].map(b => +new Date(b.at) || 0), ...localBackups(shift).map(b => +new Date(b.at) || 0));
+    if (newest > lastCopyAt[shift]) lastCopyAt[shift] = newest;
+    if (shift === activeShift && restoreArmed < 0 && document.getElementById('restore-panel').classList.contains('open')) renderRestoreList();
+  }, () => {});
 });
 
 let expectMatrixClear = false;
@@ -941,15 +1084,23 @@ function findCard(paths, ppName, who, login) {
 }
 
 // Left-hand block on each card: the initial of the agency the person reports to (click to switch user)
-function agencyBlock(a, shift, pi, ai) {
+function agencyBlock(a, shift, pi, ai, info, st) {
   const person = personFor(a);
   const click = `onclick="event.stopPropagation();openPicker('${shift}',${pi},${ai})"`;
-  if (!person) return a.login === UNBOUND
-    ? `<button class="ag-block" ${click} title="Unbound by hand — click to choose who this is">–</button>`
-    : `<button class="ag-block agb-unmatched" ${click} title="Not found in the matrix — click to choose who this is">?</button>`;
-  const cls = agencyClass(person.a).replace('ag-', 'agb-');
-  const initial = person.a ? person.a.trim().charAt(0).toUpperCase() : '–';
-  return `<button class="ag-block ${cls}" ${click} title="${esc(person.a || 'No agency')} · ${esc(person.n)} · ${esc(person.key)}${person.picked ? ' · chosen by hand' : ''} — click to switch user">${esc(initial)}</button>`;
+  let cls = '', initial = '–', title = 'Unbound by hand — click to choose who this is';
+  if (person) {
+    cls = agencyClass(person.a).replace('ag-', 'agb-');
+    initial = person.a ? person.a.trim().charAt(0).toUpperCase() : '–';
+    title = `${person.a || 'No agency'} · ${person.n} · ${person.key}${person.picked ? ' · chosen by hand' : ''} — click to switch user`;
+  } else if (a.login !== UNBOUND) { cls = 'agb-unmatched'; initial = '?'; title = 'Not found in the matrix — click to choose who this is'; }
+  if (info && info.part) {
+    return `<button class="ag-block ${cls} half-${info.part}" ${click} title="${esc(`${showTime(a.time)} · ${timeTitle(info, st)} · ${title}`)}"><span class="agb-i">${esc(initial)}</span><span class="agb-h">½</span></button>`;
+  }
+  if (info && (info.f1 || info.f2)) {
+    const p1 = Math.round(info.f1 * 100), p2 = 100 - Math.round(info.f2 * 100);
+    return `<button class="ag-block ${cls} ag-cut" style="--c1:${p1}%;--c2:${p2}%;" ${click} title="${esc(`${showTime(a.time)} · ${timeTitle(info, st)} · ${title}`)}">${esc(initial)}</button>`;
+  }
+  return `<button class="ag-block ${cls}" ${click} title="${esc(title)}">${esc(initial)}</button>`;
 }
 
 function updateMatrixStatus() {
@@ -1043,12 +1194,25 @@ window.switchShift = function(shift) {
 };
 
 /* ── RENDER ── */
+let timeFilter = null;       // a shift time picked in the legend: other cards are dimmed (this device only)
+window.filterTime = t => { timeFilter = timeFilter === t ? null : t; renderAll(); };
+window.clearTimeFilter = () => { timeFilter = null; renderAll(); };
 function renderStats() {
-  // the summary row and the physical-capacity row were removed on request; only the two "nothing to show" notes are left
-  document.getElementById('stats-bar').innerHTML = !loaded[activeShift]
-    ? `<span class="stat" style="color:var(--text3);">Loading board…</span>`
-    : data[activeShift].length ? ''
-    : `<span class="stat" style="color:var(--text3);">No data yet — import the ${DEPTS[DEPT].name.toLowerCase()} roster to get started.</span>`;
+  const el = document.getElementById('stats-bar');
+  if (!loaded[activeShift]) { el.innerHTML = `<span class="stat" style="color:var(--text3);">Loading board…</span>`; return; }
+  if (!data[activeShift].length) { el.innerHTML = `<span class="stat" style="color:var(--text3);">No data yet — import the ${DEPTS[DEPT].name.toLowerCase()} roster to get started.</span>`; return; }
+  const st = timeStats(data[activeShift]);
+  const kinds = st.full.length + st.parts.length;
+  if (timeFilter !== null && timeFilter !== '' && !st.n[timeFilter]) timeFilter = null;
+  if (kinds < 2 && timeFilter === null) { el.innerHTML = ''; return; }
+  const chip = (t, cls, label, title) => `<button class="time-chip ${cls}${timeFilter === t ? ' on' : ''}" onclick="filterTime('${t}')" title="${esc(title)} — click to highlight these people">${label} <b>${t ? st.n[t] : st.none}</b></button>`;
+  const html = [
+    ...st.full.map(t => t === st.mainKey ? chip(t, '', showTime(t), 'Usual shift on this board')
+                                         : chip(t, 'tv tv-' + st.colour[t], showTime(t), timeTitle(timeInfo({ time: t }, st), st))),
+    ...st.parts.map(t => chip(t, 'part', '½ ' + showTime(t), timeTitle(timeInfo({ time: t }, st), st))),
+    ...(st.none && kinds ? [chip('', 'none', 'no time', 'No shift time on the card (added by hand or imported without one)')] : [])
+  ].join('');
+  el.innerHTML = `<div class="time-legend"><span class="stat">Shift times:</span>${html}${timeFilter !== null ? `<button class="time-chip clear" onclick="clearTimeFilter()">✕ show everyone</button>` : ''}</div>`;
 }
 
 function renderShift(shift) {
@@ -1081,9 +1245,13 @@ function buildCard(pp, pi, shift) {
   const c = gc(pi);
   let order = pp.associates.map((a, ai) => ({ a, ai }));
   if (sortAZ) order.sort((x, y) => x.a.name.localeCompare(y.a.name, 'en', { sensitivity: 'base' }) || x.ai - y.ai);
+  const st = timeStats(data[shift]);
   const chips = order.map(({ a, ai }) => {
     if (hideAbsent && a.absent) return '';
     const person = personFor(a);
+    const info = timeInfo(a, st), part = info && info.part;
+    const timeHTML = info ? `<span class="time-tag${part ? ' part' : info.usual ? '' : ' tv tv-' + (info.colour ?? 0)}" title="${esc(timeTitle(info, st))}">${part ? '½ ' : ''}${showTime(a.time)}</span>` : '';
+    const dim = timeFilter !== null && (a.time || '') !== timeFilter;
     const here = pathKey(pp.name);
     const loginHTML = person ? `<span class="login-tag" title="Click to copy this login">${esc(person.key)}</span>` : '';
     // paths this person is trained in, other than the column they are already in
@@ -1092,9 +1260,9 @@ function buildCard(pp, pi, shift) {
     const absentHTML = a.absent ? '<span class="badge-absent">Absent</span>' : '';
     const dupN = person && !person.picked ? sharedNameCount(person.n) : 0;
     const dupHTML = dupN > 1 ? `<button class="badge-dup" onclick="event.stopPropagation();openPicker('${shift}',${pi},${ai})" title="${dupN} people in the matrix are called ${esc(person.n)} — click to pick the right one">${dupN} same name</button>` : '';
-    return `<div class="assoc-chip${a.absent?' absent':''}${a.checked?' ticked':''}" ${a.absent?'':'draggable="true"'}
+    return `<div class="assoc-chip${a.absent?' absent':''}${a.checked?' ticked':''}${part?' part-shift':''}${dim?' dim':''}" ${a.absent?'':'draggable="true"'}
          ${a.absent?'':`ondragstart="dStart(event,'${shift}',${pi},${ai})" ondragend="dEnd()"`}>
-      ${agencyBlock(a, shift, pi, ai)}
+      ${agencyBlock(a, shift, pi, ai, info, st)}
       <div class="assoc-content">
         <div class="assoc-name-row">
           <span class="assoc-name">${esc(a.name)}</span>
@@ -1103,7 +1271,7 @@ function buildCard(pp, pi, shift) {
             <button class="assoc-remove" title="Remove from board" onclick="event.stopPropagation();removeAssoc('${shift}',${pi},${ai})">✕</button>
           </div>
         </div>
-        ${absentHTML || loginHTML || dupHTML || badgeHTML ? `<div class="assoc-tag-row">${absentHTML}${loginHTML}${dupHTML}${badgeHTML}</div>` : ''}
+        ${absentHTML || timeHTML || loginHTML || dupHTML || badgeHTML ? `<div class="assoc-tag-row">${absentHTML}${timeHTML}${loginHTML}${dupHTML}${badgeHTML}</div>` : ''}
       </div>
       <input type="checkbox" class="assoc-check" title="Tick off" ${a.checked?'checked':''}
              onclick="event.stopPropagation()" onchange="toggleCheck('${shift}',${pi},${ai},this.checked)"/>
@@ -1112,6 +1280,7 @@ function buildCard(pp, pi, shift) {
 
   const confirmed = pp.associates.filter(a=>!a.absent);
   const tickedCount = confirmed.filter(a=>a.checked).length;
+  const partCount = confirmed.filter(a => timeInfo(a, st)?.part).length;
   return `<div class="pp-card" id="card-${shift}-${pi}"
        ondragover="dOver(event,'${shift}',${pi})"
        ondragleave="dLeave('${shift}',${pi})"
@@ -1120,7 +1289,7 @@ function buildCard(pp, pi, shift) {
          ondragstart="colDragStart(event,'${shift}',${pi})" ondragend="colDragEnd()">
       <div class="pp-color-bar" style="background:${c.bar};"></div>
       <span class="pp-name" title="${esc(pp.name)}">${esc(pp.name)}</span>
-      <span class="pp-count" style="background:${c.av};color:${c.avt};" title="Ticked / confirmed">${tickedCount ? `✓${tickedCount}/` : ''}${confirmed.length}</span>
+      <span class="pp-count" style="background:${c.av};color:${c.avt};" title="Ticked / confirmed">${tickedCount ? `✓${tickedCount}/` : ''}${confirmed.length}</span>${partCount ? `<span class="pp-half" title="${partCount} on a part shift in this column">½ ${partCount}</span>` : ''}
       <button class="pp-remove" onclick="removePP('${shift}',${pi})">✕</button>
     </div>
     <div class="pp-tools">
@@ -1346,7 +1515,7 @@ function parseSchedule(rows) {
       const m = val.match(timeRe); if (!m || !job || job === name) return;                 // not rostered on that day
       const h = (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0);
       out.jobNames[jobKey(job)] = job;
-      cur = { name, job, dept, agency, shift: (h >= 3 && h < 15) ? 'day' : 'night' };
+      cur = { name, job, dept, agency, shift: (h >= 3 && h < 15) ? 'day' : 'night', time: normTime(val) };
       out[cur.shift].push(cur); return;
     }
     // a line with no name under a person: another open-shift time, or where a transferred shift is worked ("OB/Pick")
@@ -1372,7 +1541,7 @@ function loadSchedule(sc) {
           || nm;
     };
     const fresh = existing.map(name => ({ name, associates: [] }));     // keep the columns (and their layout) you already have
-    let count = 0, skipped = 0, moved = 0;
+    let count = 0, skipped = 0, moved = 0, part = 0;
     sc[shift].forEach(x => {
       const jk = jobKey(x.job);
       const ibJob = /^ib/.test(jk) || ['stow','receive','receivedock'].includes(jk), qaJob = /^qa/.test(jk) || jk === 'noninventorysupport';
@@ -1383,12 +1552,13 @@ function loadSchedule(sc) {
       let path = fresh.find(p => p.name.toLowerCase() === col.toLowerCase());
       if (!path) { path = { name: col, associates: [] }; fresh.push(path); }
       if (fresh.some(p => p.associates.some(a => a.name === nm))) return;
-      path.associates.push({ name: nm, absent: false, checked: false }); count++; if (x.moved) moved++;
+      path.associates.push({ name: nm, absent: false, checked: false, ...(x.time ? { time: x.time } : {}) }); count++; if (x.moved) moved++;
+      if (x.time && span(x.time).len < PART_MAX) part++;
     });
     const pinned = {};
     data[shift].forEach(p => p.associates.forEach(a => { if (a.login) pinned[a.name] = (a.name in pinned && pinned[a.name] !== a.login) ? null : a.login; }));
     fresh.forEach(p => p.associates.forEach(a => { if (pinned[a.name]) a.login = pinned[a.name]; }));
-    return { fresh, count, skipped, moved };
+    return { fresh, count, skipped, moved, part };
   };
   const res = { day: build('day'), night: build('night') };
   const shifts = SHIFTS.filter(s => res[s].count);
@@ -1402,7 +1572,7 @@ function loadSchedule(sc) {
     <div class="sched-q">Which shift should this go onto?</div>
     ${SHIFTS.map(s => { const r = res[s], cur = headcount(data[s]); return `<label class="sched-opt${r.count ? '' : ' off'}">
       <input type="checkbox" id="sched-${s}" ${r.count ? '' : 'disabled'} ${pre.includes(s) ? 'checked' : ''}>
-      <span><strong>${s === 'day' ? 'DS' : 'NS'} — ${shiftLabel(s)} Shift</strong><br>${r.count ? `${r.count} people in the file (${r.moved} on a transferred shift)` : 'nobody in the file for this shift'}${r.count && cur ? ` · replaces the ${cur} on the board now` : ''}</span></label>`; }).join('')}
+      <span><strong>${s === 'day' ? 'DS' : 'NS'} — ${shiftLabel(s)} Shift</strong><br>${r.count ? `${r.count} people in the file (${r.moved} on a transferred shift${r.part ? `, ${r.part} on a part shift` : ''})` : 'nobody in the file for this shift'}${r.count && cur ? ` · replaces the ${cur} on the board now` : ''}</span></label>`; }).join('')}
     <div class="sched-note">Left out: people working in ${SCHED_OTHERS} (${res.day.skipped} day, ${res.night.skipped} night) and ${sc.open} open shifts.${sc.multiDay ? ` This file has more than one day in it — only ${esc(sc.dayLabel)} is used.` : ''} A copy of each board is saved first. A shift you leave unticked is not touched.</div>
     <div class="sched-actions"><button class="btn btn-accent" id="sched-go">Import</button><button class="btn btn-ghost" id="sched-cancel">Cancel</button></div>
   </div>`;
@@ -1478,14 +1648,15 @@ function loadRows(rows) {
     if (statusVal.includes('open') || statusVal.includes('unconfirmed') || empName.toLowerCase().includes('open shift')) return;
     const ppKey = ppName.toLowerCase().trim();
     if (PP_MAP[ppKey]) ppName = PP_MAP[ppKey];
+    const rowTime = normTime(cols.find(c => TIME_RANGE.test(String(c))) || ''), tm = rowTime ? { time: rowTime } : {};
     let path = fresh.find(p=>p.name.toLowerCase()===ppName.toLowerCase());
     if (!path) { path={name:ppName,associates:[]}; fresh.push(path); }
     if (login) {
       if (path.associates.find(a => a.login === login)) return;
-      path.associates.push({name:empName,absent,checked:false,login}); count++; byLogin++;
+      path.associates.push({name:empName,absent,checked:false,login,...tm}); count++; byLogin++;
     } else {
       if (rawLogin) unknownLogins.push(rawLogin);
-      if (!path.associates.find(a => a.name===empName && !a.login)) { path.associates.push({name:empName,absent,checked:false}); count++; }
+      if (!path.associates.find(a => a.name===empName && !a.login)) { path.associates.push({name:empName,absent,checked:false,...tm}); count++; }
     }
   });
   if (!count) { toast('No people found in that file — the board was left as it is'); return false; }
