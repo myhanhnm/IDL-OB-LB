@@ -186,30 +186,33 @@ body.dept-ib .dept-badge { color: #0F766E; }
 .ag-block { --agc: #CBD5E1; --agt: #475569; flex: 0 0 26px; display: flex; align-items: center; justify-content: center; border: none; padding: 0; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; background: var(--agc); color: var(--agt); }
 .ag-block:hover { filter: brightness(0.92); }
 .ag-block.agb-randstad { --agc: #2563EB; --agt: #fff; } .ag-block.agb-manpower { --agc: #EA580C; --agt: #fff; } .ag-block.agb-idl { --agc: #1B3F7A; --agt: #fff; } .ag-block.agb-other { --agc: #7C3AED; --agt: #fff; } .ag-block.agb-unmatched { --agc: #FBBF24; --agt: #78350F; }
-/* part shift: only half the block carries the agency colour — top = here for the first half, bottom = here for the second half; the striped half is when they are not here */
+/* SHIFT TIMES — quiet by default, clear when it matters.
+   Usual time: plain grey text. Half shift: amber label, and only the half of the agency block they are here for is in full colour.
+   Different hours: blue label, with a pale band at the top (later start) or bottom (earlier finish) of the block. */
+.ag-block { --agl: #E2E8F0; }
+@supports (color: color-mix(in srgb, red 50%, white)) { .ag-block { --agl: color-mix(in srgb, var(--agc) 20%, #fff); } }
 .ag-block.half-1, .ag-block.half-2 { flex-direction: column; align-items: stretch; }
-.ag-block.half-1 { background: linear-gradient(to bottom, var(--agc) 50%, transparent 50%), repeating-linear-gradient(135deg, #FCD34D 0 3px, #FFFBEB 3px 7px); }
-.ag-block.half-2 { background: linear-gradient(to top, var(--agc) 50%, transparent 50%), repeating-linear-gradient(135deg, #FCD34D 0 3px, #FFFBEB 3px 7px); flex-direction: column-reverse; }
+.ag-block.half-1 { background: linear-gradient(to bottom, var(--agc) 50%, var(--agl) 50%); }
+.ag-block.half-2 { background: linear-gradient(to bottom, var(--agl) 50%, var(--agc) 50%); flex-direction: column-reverse; }
 .ag-block .agb-i, .ag-block .agb-h { flex: 1 1 50%; display: flex; align-items: center; justify-content: center; min-height: 17px; }
-.ag-block .agb-h { color: #78350F; font-size: 11px; font-weight: 700; }
-.time-tag { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text2); background: #fff; border: 1px solid #E2E8F0; border-radius: 3px; padding: 1px 5px; white-space: nowrap; }
-.time-tag.part { background: #FEF3C7; border-color: #F59E0B; color: #78350F; font-weight: 600; }
-.assoc-chip.part-shift { border-color: #FCD34D; }
-.assoc-chip.dim { opacity: 0.22; }
-/* a full shift with different hours: striped at the top for a later start, at the bottom for an earlier finish */
-.ag-block.ag-cut { background: linear-gradient(to bottom, transparent 0 var(--c1), var(--agc) var(--c1) var(--c2), transparent var(--c2) 100%), repeating-linear-gradient(135deg, #FCD34D 0 3px, #FFFBEB 3px 7px); }
-.tv-0 { --tvb: #DBEAFE; --tvc: #1D4ED8; --tve: #60A5FA; } .tv-1 { --tvb: #EDE9FE; --tvc: #6D28D9; --tve: #A78BFA; } .tv-2 { --tvb: #CFFAFE; --tvc: #0E7490; --tve: #22D3EE; }
-.tv-3 { --tvb: #FCE7F3; --tvc: #BE185D; --tve: #F472B6; } .tv-4 { --tvb: #E0E7FF; --tvc: #3730A3; --tve: #818CF8; } .tv-5 { --tvb: #F1F5F9; --tvc: #0F172A; --tve: #64748B; }
-.time-tag.tv { background: var(--tvb); color: var(--tvc); border-color: var(--tve); font-weight: 600; }
+.ag-block.ag-cut { background: linear-gradient(to bottom, var(--agl) 0 var(--c1), var(--agc) var(--c1) var(--c2), var(--agl) var(--c2) 100%); }
+.time-tag { font-family: 'DM Sans', sans-serif; font-size: 10px; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; color: #64748B; white-space: nowrap; padding-right: 2px; }
+.time-tag.part, .time-tag.tv { border-radius: 4px; padding: 1px 6px; font-weight: 600; }
+.time-tag.part { background: #FEF3C7; color: #92400E; }
+.time-tag.tv { background: #E0ECFF; color: #1E40AF; }
+.time-tag i { font-style: normal; font-size: 8.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-right: 5px; }
+.assoc-chip.dim { opacity: 0.2; }
 .time-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.time-chip { font-family: 'DM Mono', monospace; font-size: 10px; padding: 2px 8px; border-radius: 20px; border: 1px solid #E2E8F0; background: #fff; color: var(--text2); cursor: pointer; white-space: nowrap; }
-.time-chip b { font-family: 'DM Sans', sans-serif; font-weight: 700; margin-left: 2px; }
-.time-chip.tv { background: var(--tvb); color: var(--tvc); border-color: var(--tve); }
-.time-chip.part { background: #FEF3C7; border-color: #F59E0B; color: #78350F; }
-.time-chip.none { border-style: dashed; }
-.time-chip.on { outline: 2px solid var(--idl-navy); outline-offset: 1px; }
-.time-chip.clear { font-family: 'DM Sans', sans-serif; border-color: var(--idl-navy); color: var(--idl-navy); }
-.pp-half { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 20px; background: #FEF3C7; color: #78350F; border: 1px solid #F59E0B; flex-shrink: 0; }
+.time-legend .stat { font-weight: 600; margin-right: 2px; }
+.time-chip { display: inline-flex; align-items: center; gap: 6px; font-family: 'DM Sans', sans-serif; font-size: 11px; font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; white-space: nowrap; transition: border-color 0.12s, background 0.12s; }
+.time-chip:hover { border-color: #94A3B8; }
+.time-chip i { width: 7px; height: 7px; border-radius: 50%; background: #94A3B8; flex-shrink: 0; }
+.time-chip.part i { background: #F59E0B; } .time-chip.tv i { background: #3B82F6; } .time-chip.none i { background: none; border: 1px solid #94A3B8; }
+.time-chip em { font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #92400E; }
+.time-chip b { font-weight: 600; color: var(--text2); }
+.time-chip.on { border-color: var(--idl-navy); background: var(--accent-bg); }
+.time-chip.clear { border-color: transparent; background: none; color: var(--idl-navy); font-weight: 600; }
+.pp-half { font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 20px; background: #FEF3C7; color: #92400E; flex-shrink: 0; }
 .assoc-chip:last-child { margin-bottom: 0; }
 .assoc-chip:hover { border-color: var(--border); box-shadow: var(--shadow); background: var(--surface); }
 .assoc-chip.dragging { opacity: 0.3; }
@@ -563,7 +566,7 @@ button.agency-pill:hover { filter: brightness(0.94); }
 </div>
 
 <div class="stats-bar" id="stats-bar"></div>
-<div class="drag-hint">Drag associates between process paths to reassign · drag a column by its header to move it, or drop it on another column to stack · tick the box to mark someone off · shift times: <span class="time-tag part">½</span> part shift, coloured tag = different hours, striped part of the colour block = not here — changes sync instantly for everyone</div>
+<div class="drag-hint">Drag associates between process paths to reassign · drag a column by its header to move it, or drop it on another column to stack · tick the box to mark someone off — changes sync instantly for everyone</div>
 
 <!-- DAY BOARD -->
 <div id="panel-day">
@@ -711,8 +714,8 @@ const validTime = t => typeof t === 'string' && /^\d\d:\d\d-\d\d:\d\d$/.test(t);
 function span(t) { const s = +t.slice(0,2) * 60 + +t.slice(3,5); let e = +t.slice(6,8) * 60 + +t.slice(9,11); if (e <= s) e += 1440; return { s, e, len: e - s }; }
 // Everything is measured against the board's usual shift = its most common full-length time.
 //   usual time            → plain tag, solid colour block
-//   other full shifts     → their own tag colour (one per distinct time); the block is striped for the part of the usual shift they are not here
-//   part shifts (< 7 h)   → amber ½ tag, half the block striped
+//   other full shifts     → blue tag; a pale band on the block for the part of the usual shift they are not here
+//   half shifts (< 7 h)   → amber HALF tag; only the half of the block they are here for is in full colour
 const TV_COLOURS = 6;
 let timeStatsCache = { ref: null, val: null };
 function timeStats(paths) {
@@ -747,7 +750,7 @@ const mins = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + '
 function timeTitle(info, st) {
   if (!info) return '';
   const usual = st.mainKey ? ` (usual shift ${showTime(st.mainKey)})` : '';
-  if (info.part) return `Part shift — here for the ${info.part === 1 ? 'first' : 'second'} half only${usual}`;
+  if (info.part) return `Half shift — here for the ${info.part === 1 ? 'first' : 'second'} half only${usual}`;
   if (info.usual) return 'Rostered shift — the usual time on this board';
   const bits = [];
   if (info.late) bits.push(`starts ${mins(info.late)} later`); if (info.before) bits.push(`starts ${mins(info.before)} earlier`);
@@ -1094,7 +1097,7 @@ function agencyBlock(a, shift, pi, ai, info, st) {
     title = `${person.a || 'No agency'} · ${person.n} · ${person.key}${person.picked ? ' · chosen by hand' : ''} — click to switch user`;
   } else if (a.login !== UNBOUND) { cls = 'agb-unmatched'; initial = '?'; title = 'Not found in the matrix — click to choose who this is'; }
   if (info && info.part) {
-    return `<button class="ag-block ${cls} half-${info.part}" ${click} title="${esc(`${showTime(a.time)} · ${timeTitle(info, st)} · ${title}`)}"><span class="agb-i">${esc(initial)}</span><span class="agb-h">½</span></button>`;
+    return `<button class="ag-block ${cls} half-${info.part}" ${click} title="${esc(`${showTime(a.time)} · ${timeTitle(info, st)} · ${title}`)}"><span class="agb-i">${esc(initial)}</span><span class="agb-h"></span></button>`;
   }
   if (info && (info.f1 || info.f2)) {
     const p1 = Math.round(info.f1 * 100), p2 = 100 - Math.round(info.f2 * 100);
@@ -1205,14 +1208,14 @@ function renderStats() {
   const kinds = st.full.length + st.parts.length;
   if (timeFilter !== null && timeFilter !== '' && !st.n[timeFilter]) timeFilter = null;
   if (kinds < 2 && timeFilter === null) { el.innerHTML = ''; return; }
-  const chip = (t, cls, label, title) => `<button class="time-chip ${cls}${timeFilter === t ? ' on' : ''}" onclick="filterTime('${t}')" title="${esc(title)} — click to highlight these people">${label} <b>${t ? st.n[t] : st.none}</b></button>`;
+  const chip = (t, cls, label, title) => `<button class="time-chip ${cls}${timeFilter === t ? ' on' : ''}" onclick="filterTime('${t}')" title="${esc(title)} — click to highlight these people"><i></i>${label}<b>${t ? st.n[t] : st.none}</b></button>`;
   const html = [
     ...st.full.map(t => t === st.mainKey ? chip(t, '', showTime(t), 'Usual shift on this board')
-                                         : chip(t, 'tv tv-' + st.colour[t], showTime(t), timeTitle(timeInfo({ time: t }, st), st))),
-    ...st.parts.map(t => chip(t, 'part', '½ ' + showTime(t), timeTitle(timeInfo({ time: t }, st), st))),
+                                         : chip(t, 'tv', showTime(t), timeTitle(timeInfo({ time: t }, st), st))),
+    ...st.parts.map(t => chip(t, 'part', '<em>Half</em>' + showTime(t), timeTitle(timeInfo({ time: t }, st), st))),
     ...(st.none && kinds ? [chip('', 'none', 'no time', 'No shift time on the card (added by hand or imported without one)')] : [])
   ].join('');
-  el.innerHTML = `<div class="time-legend"><span class="stat">Shift times:</span>${html}${timeFilter !== null ? `<button class="time-chip clear" onclick="clearTimeFilter()">✕ show everyone</button>` : ''}</div>`;
+  el.innerHTML = `<div class="time-legend"><span class="stat">Shift times:</span>${html}${timeFilter !== null ? `<button class="time-chip clear" onclick="clearTimeFilter()">Show everyone</button>` : ''}</div>`;
 }
 
 function renderShift(shift) {
@@ -1250,7 +1253,7 @@ function buildCard(pp, pi, shift) {
     if (hideAbsent && a.absent) return '';
     const person = personFor(a);
     const info = timeInfo(a, st), part = info && info.part;
-    const timeHTML = info ? `<span class="time-tag${part ? ' part' : info.usual ? '' : ' tv tv-' + (info.colour ?? 0)}" title="${esc(timeTitle(info, st))}">${part ? '½ ' : ''}${showTime(a.time)}</span>` : '';
+    const timeHTML = info ? `<span class="time-tag${part ? ' part' : info.usual ? '' : ' tv'}" title="${esc(timeTitle(info, st))}">${part ? '<i>Half</i>' : ''}${showTime(a.time)}</span>` : '';
     const dim = timeFilter !== null && (a.time || '') !== timeFilter;
     const here = pathKey(pp.name);
     const loginHTML = person ? `<span class="login-tag" title="Click to copy this login">${esc(person.key)}</span>` : '';
@@ -1260,7 +1263,7 @@ function buildCard(pp, pi, shift) {
     const absentHTML = a.absent ? '<span class="badge-absent">Absent</span>' : '';
     const dupN = person && !person.picked ? sharedNameCount(person.n) : 0;
     const dupHTML = dupN > 1 ? `<button class="badge-dup" onclick="event.stopPropagation();openPicker('${shift}',${pi},${ai})" title="${dupN} people in the matrix are called ${esc(person.n)} — click to pick the right one">${dupN} same name</button>` : '';
-    return `<div class="assoc-chip${a.absent?' absent':''}${a.checked?' ticked':''}${part?' part-shift':''}${dim?' dim':''}" ${a.absent?'':'draggable="true"'}
+    return `<div class="assoc-chip${a.absent?' absent':''}${a.checked?' ticked':''}${dim?' dim':''}" ${a.absent?'':'draggable="true"'}
          ${a.absent?'':`ondragstart="dStart(event,'${shift}',${pi},${ai})" ondragend="dEnd()"`}>
       ${agencyBlock(a, shift, pi, ai, info, st)}
       <div class="assoc-content">
@@ -1289,7 +1292,7 @@ function buildCard(pp, pi, shift) {
          ondragstart="colDragStart(event,'${shift}',${pi})" ondragend="colDragEnd()">
       <div class="pp-color-bar" style="background:${c.bar};"></div>
       <span class="pp-name" title="${esc(pp.name)}">${esc(pp.name)}</span>
-      <span class="pp-count" style="background:${c.av};color:${c.avt};" title="Ticked / confirmed">${tickedCount ? `✓${tickedCount}/` : ''}${confirmed.length}</span>${partCount ? `<span class="pp-half" title="${partCount} on a part shift in this column">½ ${partCount}</span>` : ''}
+      <span class="pp-count" style="background:${c.av};color:${c.avt};" title="Ticked / confirmed">${tickedCount ? `✓${tickedCount}/` : ''}${confirmed.length}</span>${partCount ? `<span class="pp-half" title="${partCount} on a half shift in this column">${partCount} half</span>` : ''}
       <button class="pp-remove" onclick="removePP('${shift}',${pi})">✕</button>
     </div>
     <div class="pp-tools">
@@ -1572,7 +1575,7 @@ function loadSchedule(sc) {
     <div class="sched-q">Which shift should this go onto?</div>
     ${SHIFTS.map(s => { const r = res[s], cur = headcount(data[s]); return `<label class="sched-opt${r.count ? '' : ' off'}">
       <input type="checkbox" id="sched-${s}" ${r.count ? '' : 'disabled'} ${pre.includes(s) ? 'checked' : ''}>
-      <span><strong>${s === 'day' ? 'DS' : 'NS'} — ${shiftLabel(s)} Shift</strong><br>${r.count ? `${r.count} people in the file (${r.moved} on a transferred shift${r.part ? `, ${r.part} on a part shift` : ''})` : 'nobody in the file for this shift'}${r.count && cur ? ` · replaces the ${cur} on the board now` : ''}</span></label>`; }).join('')}
+      <span><strong>${s === 'day' ? 'DS' : 'NS'} — ${shiftLabel(s)} Shift</strong><br>${r.count ? `${r.count} people in the file (${r.moved} on a transferred shift${r.part ? `, ${r.part} on a half shift` : ''})` : 'nobody in the file for this shift'}${r.count && cur ? ` · replaces the ${cur} on the board now` : ''}</span></label>`; }).join('')}
     <div class="sched-note">Left out: people working in ${SCHED_OTHERS} (${res.day.skipped} day, ${res.night.skipped} night) and ${sc.open} open shifts.${sc.multiDay ? ` This file has more than one day in it — only ${esc(sc.dayLabel)} is used.` : ''} A copy of each board is saved first. A shift you leave unticked is not touched.</div>
     <div class="sched-actions"><button class="btn btn-accent" id="sched-go">Import</button><button class="btn btn-ghost" id="sched-cancel">Cancel</button></div>
   </div>`;
